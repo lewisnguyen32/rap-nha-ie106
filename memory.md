@@ -23,6 +23,10 @@
 - Bổ sung trang **Hướng dẫn sử dụng** (`#/huong-dan`) gắn ở chân trang và biểu mẫu **Gửi phản hồi & báo lỗi nhanh** kèm hộp thoại xác nhận cùng nhãn **Địa chỉ liên hệ** tại trang **Liên hệ** (`#/gioi-thieu/lien-he`). Các nhãn "minh họa" và "Chất lượng mẫu / Thuyết minh mẫu" đã được chuẩn hóa tự nhiên cho cả VI và EN.
 - Tài khoản mẫu **Minh Quân** dùng email `minhquan@example.com`, mật khẩu mặc định `rapnha123` (đổi được trong Cài đặt hoặc Quên mật khẩu), OTP xác nhận là `123456`. Các khóa lưu trữ tài khoản mẫu trước đây được dùng lại để giữ dữ liệu đã lưu.
 
+- Khi đổi **VI | EN**, đầu trang giữ nguyên vị trí ô điều hướng, gạch đỏ khớp với nhãn đang dùng và trang giữ vị trí cuộn.
+- Bốn trang tài khoản dùng cùng vị trí menu bên trái trên desktop. **Lịch sử xem** và **Theo dõi** đặt số đếm in đậm và bộ lọc hoặc ô sắp xếp cạnh tiêu đề. Nút xóa có trạng thái đỏ khi hover hoặc focus. Gợi ý tìm kiếm có vạch đỏ khi chọn bằng phím và bộ lọc lịch sử có dấu tích.
+- Trang đăng nhập khi mở từ **Theo dõi** giải thích hành động đang chờ. Phần **Đánh giá & Bình luận** cho khách đọc, lọc theo số sao và sắp xếp theo thời gian. Đăng nhập từ phần này sẽ quay về đúng phim hoặc tập. Người đã đăng nhập dùng tên hồ sơ và phải chọn sao trước khi gửi. **Phim cùng thể loại** dùng hàng cuộn với mũi tên khi có thẻ khuất.
+
 ## Ghi chú còn mở
 
 - Banner đang chuyển thủ công. Tự động chuyển là một phương án cần đánh giá thêm.

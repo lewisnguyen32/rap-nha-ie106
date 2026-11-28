@@ -61,9 +61,11 @@ let recovery;
 let signInEmail = "";
 let returnTo = "";
 let pendingFollow = "";
+let pendingReview = "";
 let heroIndex = 0;
 let historyFilter = "all";
 let followSort = "release";
+let reviewView = { filmId: "", rating: 0, sort: "newest" };
 let activeSearch = -1;
 let suggestions = [];
 let disposePage = () => {};
@@ -178,13 +180,17 @@ function catalogUrl(values = {}) {
   return `#/kham-pha${params.size ? `?${params}` : ""}`;
 }
 
+function headerLabel(vi, en) {
+  return `<span class="header-label"><span${bi("", ' aria-hidden="true"')}>${vi}</span><span${bi(' aria-hidden="true"', "")}>${en}</span></span>`;
+}
+
 function shell(state, animateLanguage) {
   clearTimeout(genreHoverTimer);
   const type = state.params.get("type");
   const nav = [
-    ["#/", bi("Trang chủ", "Home"), !state.page],
-    [catalogUrl({ type: "movie" }), bi("Phim lẻ", "Movies"), state.page === "kham-pha" && type === "movie"],
-    [catalogUrl({ type: "series" }), bi("Phim bộ", "Series"), state.page === "kham-pha" && type === "series"],
+    ["#/", headerLabel("Trang chủ", "Home"), !state.page],
+    [catalogUrl({ type: "movie" }), headerLabel("Phim lẻ", "Movies"), state.page === "kham-pha" && type === "movie"],
+    [catalogUrl({ type: "series" }), headerLabel("Phim bộ", "Series"), state.page === "kham-pha" && type === "series"],
   ];
   const currentQuery = state.params.get("q") ?? "";
   const languageToggleLabel = bi("VI | EN. Đổi từ tiếng Việt sang tiếng Anh", "VI | EN. Switch from English to Vietnamese");
@@ -192,7 +198,7 @@ function shell(state, animateLanguage) {
     ${brand()}
     <nav class="main-nav" aria-label="${bi("Điều hướng chính", "Main navigation")}">
       ${nav.map(([href, label, active]) => `<a href="${escapeHtml(href)}" ${active ? 'aria-current="page"' : ""}>${label}</a>`).join("")}
-      <div class="genre-wrap"><button type="button" class="nav-button" data-action="genres" aria-expanded="false" aria-controls="genre-menu">${bi("Thể loại", "Genres")}${icon("down", 14)}</button>
+      <div class="genre-wrap"><button type="button" class="nav-button" data-action="genres" aria-expanded="false" aria-controls="genre-menu">${headerLabel("Thể loại", "Genres")}${icon("down", 14)}</button>
         <div id="genre-menu" class="popover genre-menu" hidden>${genres.map(genre => `<a href="${escapeHtml(catalogUrl({ genre }))}">${genreLabel(genre)}</a>`).join("")}</div></div>
     </nav>
     <form class="search-form" role="search" id="search-form" autocomplete="off">
@@ -215,7 +221,7 @@ function shell(state, animateLanguage) {
             ${accountLinks().map(([id, glyph, label]) => `<a href="#/${id}">${icon(glyph, 18)}${label}</a>`).join("")}
             <button type="button" class="logout" data-action="logout">${icon("logout", 18)}${bi("Đăng xuất", "Sign out")}</button>
           </div>`
-      : `<a class="login-link" href="#/dang-nhap" aria-label="${bi("Đăng nhập", "Sign in")}">${icon("user", 17)}<span>${bi("Đăng nhập", "Sign in")}</span></a>`}</div>
+      : `<a class="login-link" href="#/dang-nhap" aria-label="${bi("Đăng nhập", "Sign in")}">${icon("user", 17)}${headerLabel("Đăng nhập", "Sign in")}</a>`}</div>
     </div>
   </div>`;
   bindGenreMenu();
@@ -232,13 +238,15 @@ function shell(state, animateLanguage) {
 
 function applyLanguage(lang, focusSelector = "") {
   if (!lang || (lang !== "vi" && lang !== "en")) return;
+  const { scrollX, scrollY } = window;
   settings.language = lang;
   write("settings", settings);
   const form = main.querySelector("#auth-form, #recovery-form, #reset-password-form, #otp-form, #change-password-form, #contact-form, #review-form");
   const values = form && new FormData(form);
   const checkedNames = form ? [...form.querySelectorAll('input[type="checkbox"]')].filter(c => c.checked).map(c => c.name) : [];
-  const reviewRating = form?.id === "review-form" ? form.dataset.rating : null;
+  const reviewRating = form?.id === "review-form" ? form.elements.rating.value : null;
   if (main.querySelector(".player.is-playing")) autoplayRoute = location.hash;
+  document.documentElement.classList.add("is-switching-language");
   render({ scroll: false, animateLanguage: true });
   if (values) {
     const replacement = document.getElementById(form.id);
@@ -256,6 +264,9 @@ function applyLanguage(lang, focusSelector = "") {
     }
   }
   if (focusSelector) document.querySelector(focusSelector)?.focus({ preventScroll: true });
+  window.scrollTo({ left: scrollX, top: scrollY, behavior: "instant" });
+  requestAnimationFrame(() => document.documentElement.classList.remove("is-switching-language"));
+  syncBackToTop();
   notify(bi("Đã chuyển sang Tiếng Việt.", "Switched to English."));
 }
 
@@ -502,6 +513,17 @@ function bindHeroTitles(section, signal) {
 
 const rankingCriterion = () => bi("Xếp theo thời điểm phát hành trong danh mục", "Ranked by release date in the catalogue");
 
+function shelfTrack(id, items, ranks) {
+  return `<div class="shelf-track">
+    ${iconButton("left", bi("Cuộn sang trái", "Scroll left"), `data-action="shelf-prev" aria-controls="${id}" hidden`)}
+    ${iconButton("right", bi("Cuộn sang phải", "Scroll right"), `data-action="shelf-next" aria-controls="${id}" hidden`)}
+    <div class="film-strip" id="${id}">${items.map(film => filmCard(film, {
+      badge: film.episodes ? episodeCount(film.episodeCount) : "",
+      rank: ranks?.get(film.id),
+    })).join("")}</div>
+  </div>`;
+}
+
 function homePage() {
   return `<section class="hero" id="hero" aria-roledescription="${bi("băng chuyền", "carousel")}">${hero()}</section>
     <div class="frame home-rows">${homeRows.map((row, index) => `<section class="shelf" aria-labelledby="shelf-title-${index}">
@@ -510,14 +532,7 @@ function homePage() {
           ${row.params.collection === "top10" ? `<p class="shelf-caption">${rankingCriterion()}</p>` : ""}</div>
         <div class="shelf-tools"><a href="${escapeHtml(catalogUrl(row.params))}" aria-label="${bi("Xem tất cả", "View all")} · ${bi(row.title, row.english)}">${bi("Xem tất cả", "View all")} ${icon("arrow", 15)}</a></div>
       </div>
-      <div class="shelf-track">
-        ${iconButton("left", bi("Cuộn sang trái", "Scroll left"), `data-action="shelf-prev" aria-controls="shelf-films-${index}"`)}
-        ${iconButton("right", bi("Cuộn sang phải", "Scroll right"), `data-action="shelf-next" aria-controls="shelf-films-${index}"`)}
-        <div class="film-strip" id="shelf-films-${index}">${row.items.map(film => filmCard(film, {
-          badge: film.episodes ? episodeCount(film.episodeCount) : "",
-          rank: row.params.collection === "top10" ? recentRanks.get(film.id) : undefined,
-        })).join("")}</div>
-      </div>
+      ${shelfTrack(`shelf-films-${index}`, row.items, row.params.collection === "top10" ? recentRanks : undefined)}
     </section>`).join("")}</div>`;
 }
 
@@ -711,6 +726,7 @@ function starIcons(rating, size = 14) {
 }
 
 function reviewsSection(film) {
+  if (reviewView.filmId !== film.id) reviewView = { filmId: film.id, rating: 0, sort: "newest" };
   const list = filmReviews(film);
   const average = list.length ? list.reduce((sum, item) => sum + item.rating, 0) / list.length : 0;
   const rounded = Math.round(average);
@@ -720,7 +736,7 @@ function reviewsSection(film) {
   }));
   return `<section class="reviews-section" data-reviews-film="${escapeHtml(film.id)}" aria-labelledby="reviews-title">
     <div class="section-head">
-      <div><h2 id="reviews-title">${icon("message", 21)} ${bi("Đánh giá & Bình luận", "Ratings & Reviews")}</h2>
+      <div><h2 id="reviews-title" tabindex="-1">${icon("message", 21)} ${bi("Đánh giá & Bình luận", "Ratings & Reviews")}</h2>
         <p>${bi(`${list.length} nhận xét từ người xem`, `${list.length} viewer reviews`)}</p></div>
     </div>
     <div class="reviews-grid">
@@ -739,60 +755,126 @@ function reviewsSection(film) {
           }).join("")}
         </div>
       </div>
-      <form id="review-form" class="panel review-form" data-film="${escapeHtml(film.id)}" data-rating="5">
+      ${user ? `<form id="review-form" class="panel review-form" novalidate>
         <h3>${bi("Viết đánh giá của bạn", "Write your review")}</h3>
-        <div class="review-rating-row">
-          <span id="rating-picker-label">${bi("Chấm điểm:", "Your rating:")}</span>
-          <div class="rating-picker" role="radiogroup" aria-labelledby="rating-picker-label">
-            ${[1, 2, 3, 4, 5].map(star => `<button type="button" class="rate-star is-filled" data-action="rate-star" data-value="${star}" role="radio" aria-checked="${star === 5}" aria-label="${bi(`${star} sao`, `${star} stars`)}">${icon("star", 20)}</button>`).join("")}
+        <fieldset class="review-rating">
+          <legend>${bi("Chấm điểm", "Your rating")}</legend>
+          <div class="review-rating-row">
+            <div class="rating-picker">
+              ${[1, 2, 3, 4, 5].map(star => {
+                const label = bi(`${star} sao`, `${star} stars`);
+                return `<label><input class="sr-only" type="radio" name="rating" value="${star}" aria-label="${label}" aria-describedby="review-rating-error" required>
+                  <span class="rate-star">${icon("star", 20)}</span></label>`;
+              }).join("")}
+            </div>
+            <span class="rating-picker-value" data-rating-text>${bi("Chưa chọn", "Not rated")}</span>
           </div>
-          <span class="rating-picker-value" data-rating-text>${bi("5 / 5 sao", "5 / 5 stars")}</span>
+          <p class="form-error" id="review-rating-error" role="alert" hidden></p>
+        </fieldset>
+        <div class="form-field">
+          <label for="review-comment">${bi("Nội dung bình luận", "Your comment")}</label>
+          <textarea id="review-comment" name="comment" rows="3" minlength="5" maxlength="500" aria-describedby="review-comment-error" placeholder="${escapeHtml(bi("Chia sẻ cảm nhận của bạn về bộ phim này…", "Share your thoughts about this title…"))}" required></textarea>
+          <p class="form-error" id="review-comment-error" role="alert" hidden></p>
         </div>
-        <div class="review-form-fields">
-          <div class="form-field">
-            <label for="review-author">${bi("Tên hiển thị", "Display name")}</label>
-            <input id="review-author" name="author" type="text" maxlength="45" value="${escapeHtml(user?.name ?? "")}" placeholder="${escapeHtml(bi("Nhập tên của bạn (tùy chọn)", "Enter your name (optional)"))}">
-          </div>
-          <div class="form-field">
-            <label for="review-comment">${bi("Nội dung bình luận", "Your comment")}</label>
-            <textarea id="review-comment" name="comment" rows="3" maxlength="500" placeholder="${escapeHtml(bi("Chia sẻ cảm nhận của bạn về bộ phim này…", "Share your thoughts about this title…"))}" required></textarea>
-          </div>
-        </div>
-        <p class="form-error" role="alert" hidden></p>
         <div class="review-form-actions">
-          <button type="submit" class="button primary small">${bi("Gửi bình luận", "Post review")} ${icon("arrow", 15)}</button>
+          <p class="form-error" id="review-save-error" role="alert" hidden></p>
+          <button type="submit" class="button primary small">${bi("Gửi đánh giá", "Post review")} ${icon("arrow", 15)}</button>
         </div>
-      </form>
+      </form>` : `<div class="panel review-signin">
+        <h3>${bi("Đăng nhập để viết đánh giá", "Sign in to write a review")}</h3>
+        <p>${bi("Sau khi đăng nhập, bạn sẽ quay lại phần bình luận của phim này.", "After signing in, you’ll return to this film’s reviews.")}</p>
+        <button type="button" class="button secondary small" data-action="review-signin">${icon("user", 16)}${bi("Đăng nhập", "Sign in")}</button>
+      </div>`}
     </div>
-    <div class="review-list">
-      ${list.map(item => `<article class="panel review-card">
-        <div class="review-card-head">
-          <span class="avatar" aria-hidden="true">${escapeHtml(initials(item.author || "RN"))}</span>
-          <div class="review-meta">
-            <strong>${escapeHtml(item.author)}</strong>
-            <small>${prettyDate(item.date)}</small>
-          </div>
-          <div class="review-stars">${starIcons(item.rating, 14)}</div>
-        </div>
-        <p class="review-body">${escapeHtml(item.text)}</p>
-      </article>`).join("")}
+    <div class="review-tools">
+      ${selectField("review-stars-filter", bi("Số sao", "Stars"),
+        [[0, bi("Tất cả", "All ratings")], ...[1, 2, 3, 4, 5].map(star => [star, bi(`${star} sao`, `${star} ${star === 1 ? "star" : "stars"}`)])],
+        reviewView.rating, 'id="review-stars-filter"')}
+      ${selectField("review-sort", bi("Sắp xếp", "Sort by"),
+        [["newest", bi("Mới nhất", "Newest")], ["oldest", bi("Cũ nhất", "Oldest")]], reviewView.sort, 'id="review-sort"')}
     </div>
+    <div class="review-list">${reviewCards(list)}</div>
   </section>`;
 }
 
-function setReviewRating(form, value) {
-  const rating = Math.min(5, Math.max(1, Number(value) || 5));
-  form.dataset.rating = String(rating);
-  form.querySelectorAll("[data-action=rate-star]").forEach(btn => {
-    const star = Number(btn.dataset.value);
-    btn.classList.toggle("is-filled", star <= rating);
-    btn.setAttribute("aria-checked", String(star === rating));
-  });
-  const label = form.querySelector("[data-rating-text]");
-  if (label) label.textContent = bi(`${rating} / 5 sao`, `${rating} / 5 stars`);
+function reviewCards(list) {
+  const { rating, sort } = reviewView;
+  const direction = sort === "oldest" ? 1 : -1;
+  const visible = list.filter(item => !rating || item.rating === rating)
+    .sort((a, b) => direction * (new Date(a.date) - new Date(b.date)));
+  if (!visible.length) {
+    const message = rating
+      ? bi(`Chưa có bình luận ${rating} sao.`, `There are no reviews with a rating of ${rating} out of 5.`)
+      : bi("Chưa có bình luận.", "No reviews yet.");
+    return `<div class="panel review-empty"><p role="status">${message}</p>
+      ${rating ? `<button class="text-button" type="button" data-action="review-clear-filter">${bi("Xem tất cả bình luận", "View all reviews")}</button>` : ""}</div>`;
+  }
+  return visible.map(item => `<article class="panel review-card">
+    <div class="review-card-head">
+      <span class="avatar" aria-hidden="true">${escapeHtml(initials(item.author || "RN"))}</span>
+      <div class="review-meta">
+        <strong>${escapeHtml(item.author)}</strong>
+        <small>${prettyDate(item.date)}</small>
+      </div>
+      <div class="review-stars">${starIcons(item.rating, 14)}</div>
+    </div>
+    <p class="review-body">${escapeHtml(item.text)}</p>
+  </article>`).join("");
 }
 
-function similarFilms(film, limit = 6) {
+function setReviewRating(form, value) {
+  const rating = Number(value);
+  form.elements.rating.value = String(rating);
+  for (const input of form.elements.rating) {
+    input.nextElementSibling.classList.toggle("is-filled", Number(input.value) <= rating);
+  }
+  const label = form.querySelector("[data-rating-text]");
+  label.textContent = bi(`${rating} / 5 sao`, `${rating} / 5 stars`);
+}
+
+function updateReviewList(section) {
+  const film = filmById[section.dataset.reviewsFilm];
+  section.querySelector(".review-list").innerHTML = reviewCards(filmReviews(film));
+}
+
+function submitReview(form) {
+  if (!user) return;
+  const section = form.closest(".reviews-section");
+  const film = filmById[section.dataset.reviewsFilm];
+  const stars = form.elements.rating;
+  const comment = form.elements.comment;
+  const rating = Number(stars.value);
+  const text = comment.value.trim();
+  formError(form, "", "#review-save-error");
+  const errors = [
+    [stars[0], "#review-rating-error", !rating ? bi("Vui lòng chọn từ 1 đến 5 sao.", "Choose a rating from 1 to 5 stars.") : ""],
+    [comment, "#review-comment-error", text.length < 5 ? bi("Vui lòng nhập ít nhất 5 ký tự.", "Write at least 5 characters.") : ""],
+  ];
+  for (const [input, selector, message] of errors) {
+    const error = form.querySelector(selector);
+    error.textContent = message;
+    error.hidden = !message;
+    if (message) input.setAttribute("aria-invalid", "true");
+    else input.removeAttribute("aria-invalid");
+  }
+  const firstError = errors.find(([, , message]) => message);
+  if (firstError) {
+    firstError[0].focus();
+    return;
+  }
+
+  const key = `reviews.${film.id}`;
+  const entry = { id: `u-${Date.now()}`, author: user.name, rating, text, date: now() };
+  if (!write(key, [entry, ...read(key, [])].slice(0, 50))) {
+    formError(form, bi("Chưa lưu được đánh giá. Vui lòng thử lại.", "Could not save your review. Please try again."), "#review-save-error");
+    return;
+  }
+  section.outerHTML = reviewsSection(film);
+  main.querySelector("#reviews-title").focus({ preventScroll: true });
+  notify(bi("Đã gửi đánh giá của bạn.", "Your review has been posted."));
+}
+
+function similarFilms(film) {
   return films
     .filter(other => other.id !== film.id && other.genres.some(genre => film.genres.includes(genre)))
     .sort((a, b) => {
@@ -801,20 +883,19 @@ function similarFilms(film, limit = 6) {
       if (bOverlap !== aOverlap) return bOverlap - aOverlap;
       if ((b.score ?? -1) !== (a.score ?? -1)) return (b.score ?? -1) - (a.score ?? -1);
       return compareRelease(a, b);
-    })
-    .slice(0, limit);
+    });
 }
 
 function similarSection(film) {
-  const items = similarFilms(film, 6);
+  const items = similarFilms(film);
   if (!items.length) return "";
-  return `<section class="similar-section" aria-labelledby="similar-title">
+  return `<section class="shelf similar-section" aria-labelledby="similar-title">
     <div class="shelf-head">
       <div><h2 id="similar-title">${bi("Phim cùng thể loại", "Similar films")}</h2>
         <p class="shelf-caption">${bi("Gợi ý theo thể loại:", "Based on genres:")} ${film.genres.map(genreLabel).join(", ")}</p></div>
       <div class="shelf-tools"><a href="${escapeHtml(catalogUrl({ genre: film.genres[0] }))}">${bi("Xem tất cả", "View all")} ${icon("arrow", 15)}</a></div>
     </div>
-    <div class="film-grid">${items.map(item => filmCard(item, { badge: item.episodes ? episodeCount(item.episodeCount) : "" })).join("")}</div>
+    ${shelfTrack("similar-films", items)}
   </section>`;
 }
 
@@ -1277,13 +1358,18 @@ function field(name, label, options = {}) {
 function authPage(kind) {
   const register = kind === "dang-ky";
   const name = register ? bi("Đăng ký", "Create account") : bi("Đăng nhập", "Sign in");
+  const filmToFollow = filmById[pendingFollow];
+  let subtitle = bi("Tiếp tục hành trình xem phim của bạn.", "Continue watching your favourite films.");
+  if (register) subtitle = bi("Tạo tài khoản để lưu phim và xem tiếp bất cứ lúc nào.", "Create an account to save films and keep watching.");
+  else if (filmToFollow) subtitle = bi(`Đăng nhập để thêm ${filmToFollow.title} vào danh sách theo dõi.`, `Sign in to add ${filmToFollow.title} to your watchlist.`);
+  else if (pendingReview) subtitle = bi("Đăng nhập để viết đánh giá phim.", "Sign in to write a review.");
   const remembered = !register ? read("remembered", null) : null;
   const emailValue = register ? draft?.email : (signInEmail || remembered?.email || "");
   const passwordValue = !register && !signInEmail ? (remembered?.password || "") : "";
   return `<section class="auth-stage"><div class="auth-card">
     <a class="inline-back" href="#/">${icon("back", 17)}${bi("Về trang chủ", "Back to home")}</a>
     <span class="auth-icon">${icon(register ? "movie" : "user", 25)}</span>
-    ${pageTitle(name, register ? bi("Tạo tài khoản để lưu phim và xem tiếp bất cứ lúc nào.", "Create an account to save films and keep watching.") : bi("Tiếp tục hành trình xem phim của bạn.", "Continue watching your favourite films."))}
+    ${pageTitle(name, escapeHtml(subtitle))}
     <form id="auth-form" data-kind="${kind}">
       ${register ? field("name", bi("Tên hiển thị", "Display name"), { value: draft?.name, autocomplete: "nickname", placeholder: demoUser.name, max: 45 }) : ""}
       ${field("email", "Email", { type: "email", value: emailValue, autocomplete: "email", placeholder: "ban@example.com" })}
@@ -1450,8 +1536,8 @@ async function passwordRecord(password) {
   return { salt, hash: await digest(password, salt) };
 }
 
-function formError(form, message) {
-  const error = form.querySelector(".form-error");
+function formError(form, message, selector = ".form-error") {
+  const error = form.querySelector(selector);
   error.textContent = message;
   error.hidden = !message;
 }
@@ -1708,11 +1794,15 @@ function accountPage(page) {
     "cai-dat": [bi("Tùy chỉnh ngôn ngữ, trình phát, thông báo và quản lý mật khẩu.", "Manage your language, player, notifications and password."), settingsPage],
   };
   const [subtitle, render] = content[page];
+  const view = render();
   return `<div class="frame inner-page account-page">
     <div class="crumb"><a href="#/">${bi("Trang chủ", "Home")}</a>${icon("right", 14)}<span>${bi("Tài khoản", "Account")}</span></div>
-    ${pageTitle(title, subtitle)}
+    <div class="account-heading">
+      ${pageTitle(title, subtitle)}
+      ${view.toolbar ? `<div class="account-toolbar">${view.toolbar}</div>` : ""}
+    </div>
     <div class="account-layout"><nav class="account-nav panel" aria-label="${bi("Tài khoản", "Account")}">${accountLinks().map(([id, glyph, label]) => `<a href="#/${id}" ${id === page ? 'aria-current="page"' : ""}>${icon(glyph, 19)}<span>${label}</span>${icon("right", 15)}</a>`).join("")}</nav>
-    <div class="account-content">${render()}</div></div>
+    <div class="account-content">${view.body ?? view}</div></div>
   </div>`;
 }
 
@@ -1763,11 +1853,11 @@ function historyPage() {
   const visible = records.filter(item => historyFilter === "all" || (Number.isFinite(item.progress) &&
     (historyFilter === "complete" ? item.progress >= .98 : item.progress < .98)));
   const labels = [["all", bi("Tất cả", "All")], ["watching", bi("Đang xem", "In progress")], ["complete", bi("Đã xem xong", "Completed")]];
-  return `<div class="history-toolbar">
-      <span>${bi(`${records.length} phim trong lịch sử xem`, `${records.length} titles in watch history`)}</span>
-      <div class="history-filters" aria-label="${bi("Lọc lịch sử", "Filter history")}">${labels.map(([id, label]) => `<button type="button" data-action="history-filter" data-value="${id}" aria-pressed="${historyFilter === id}">${label}</button>`).join("")}</div>
-    </div>
-    ${visible.length ? `<div class="history-list">${visible.map(item => {
+  const toolbar = `<div class="history-toolbar">
+      <span class="account-list-count"><strong>${records.length}</strong> ${bi("mục trong lịch sử xem", records.length === 1 ? "item in watch history" : "items in watch history")}</span>
+      <div class="history-filters" role="group" aria-label="${bi("Lọc lịch sử", "Filter history")}">${labels.map(([id, label]) => `<button type="button" data-action="history-filter" data-value="${id}" aria-pressed="${historyFilter === id}">${icon("check", 13)}${label}</button>`).join("")}</div>
+    </div>`;
+  const body = visible.length ? `<div class="history-list">${visible.map(item => {
       const film = filmById[item.id];
       const tracked = Number.isFinite(item.progress);
       const finished = tracked && item.progress >= .98;
@@ -1780,20 +1870,22 @@ function historyPage() {
         <div class="history-actions"><a class="button secondary small" href="${routeToPlayer(film, item.episode)}">${icon(finished ? "check" : tracked ? "play" : "arrow", 16)}${action}</a>
           ${iconButton("trash", bi("Xóa khỏi lịch sử", "Remove from history"), `data-action="remove-history" data-film="${film.id}" data-episode="${item.episode}"`)}</div>
       </article>`;
-    }).join("")}</div>` : emptyState("clock", bi("Chưa có phim ở đây", "No films here yet"), bi("Phát một phim hoặc tập để lưu tiến độ ở đây.", "Play a film or episode to save progress here."), catalogUrl(), bi("Khám phá phim", "Discover films"))}`;
+    }).join("")}</div>` : emptyState("clock", bi("Chưa có phim ở đây", "No films here yet"), bi("Phát một phim hoặc tập để lưu tiến độ ở đây.", "Play a film or episode to save progress here."), catalogUrl(), bi("Khám phá phim", "Discover films"));
+  return { toolbar, body };
 }
 
 function followPage() {
   const records = follows().filter(item => filmById[item.id]);
   const sorted = [...records].sort((a, b) => followSort === "added" ? new Date(b.added) - new Date(a.added) : filmById[b.id].year - filmById[a.id].year);
-  return `<div class="follow-toolbar"><span>${bi(`${records.length} phim đang theo dõi`, `${records.length} saved titles`)}</span>
-    ${selectField("follow-sort", '<span class="sr-only">' + bi("Sắp xếp theo dõi", "Sort watchlist") + "</span>", [["release", bi("Năm phát hành mới nhất", "Latest releases")], ["added", bi("Mới thêm vào theo dõi", "Recently added")]], followSort, 'id="follow-sort"')}</div>
-    ${sorted.length ? `<div class="follow-grid">${sorted.map(item => {
+  const toolbar = `<div class="follow-toolbar"><span class="account-list-count"><strong>${records.length}</strong> ${bi("phim đang theo dõi", records.length === 1 ? "saved title" : "saved titles")}</span>
+    ${selectField("follow-sort", '<span class="sr-only">' + bi("Sắp xếp theo dõi", "Sort watchlist") + "</span>", [["release", bi("Năm phát hành mới nhất", "Latest releases")], ["added", bi("Mới thêm vào theo dõi", "Recently added")]], followSort, 'id="follow-sort"')}</div>`;
+  const body = sorted.length ? `<div class="follow-grid">${sorted.map(item => {
       const film = filmById[item.id];
       return `<article class="panel follow-card">${filmCard(film)}
         <div class="follow-details"><p>${bi("Đã thêm", "Added")} ${prettyDate(item.added)}</p></div>
         ${iconButton("x", bi("Bỏ theo dõi", "Remove from watchlist"), `data-action="follow" data-film="${film.id}"`)}</article>`;
-    }).join("")}</div>` : emptyState("bookmark", bi("Danh sách theo dõi còn trống", "Your watchlist is empty"), bi("Chọn Theo dõi ở trang chi tiết để lưu phim.", "Choose Watchlist on a film’s page to save it."), catalogUrl(), bi("Khám phá phim", "Discover films"))}`;
+    }).join("")}</div>` : emptyState("bookmark", bi("Danh sách theo dõi còn trống", "Your watchlist is empty"), bi("Chọn Theo dõi ở trang chi tiết để lưu phim.", "Choose Watchlist on a film’s page to save it."), catalogUrl(), bi("Khám phá phim", "Discover films"));
+  return { toolbar, body };
 }
 
 function aboutPage() {
@@ -1914,16 +2006,12 @@ function termsPage() {
     <p>${bi("Thông tin đăng ký, lịch sử, theo dõi và cài đặt lưu trong trình duyệt đang dùng. Bạn có thể xóa chúng trong phần dữ liệu trang web của trình duyệt.", "Registration, history, watchlist and settings are stored in your browser. You can clear them from your browser’s site data settings.")}</p></section></div>`;
 }
 
-function bindShelf(shelf, signal) {
+function bindShelf(shelf, signal, onlyWhenOverflow) {
   const strip = shelf.querySelector(".film-strip");
   const cards = [...strip.children];
   const previous = shelf.querySelector("[data-action=shelf-prev]");
   const next = shelf.querySelector("[data-action=shelf-next]");
-  if (cards.length < 2) {
-    previous.hidden = true;
-    next.hidden = true;
-    return;
-  }
+  if (cards.length < 2) return;
 
   const step = 2;
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
@@ -1933,11 +2021,9 @@ function bindShelf(shelf, signal) {
     copy.setAttribute("aria-hidden", "true");
     return copy;
   });
-  const leading = copyCards();
   const poster = cards[0].querySelector(".poster");
-  strip.prepend(...leading);
-  // Leave room to advance two cards across the seam when the whole row fits.
-  strip.append(...copyCards(), ...copyCards(cards.slice(0, step)));
+  let leading = [];
+  let trailing = [];
 
   const wrap = index => ((index % cards.length) + cards.length) % cards.length;
   let cardWidth = 0;
@@ -1954,10 +2040,37 @@ function bindShelf(shelf, signal) {
   }
 
   function measure() {
-    const cycleWidth = cards[0].getBoundingClientRect().left - leading[0].getBoundingClientRect().left;
     const width = strip.clientWidth;
+    if (!width) return;
+    const first = cards[0].getBoundingClientRect();
+    const last = cards.at(-1).getBoundingClientRect();
+    const canScroll = !onlyWhenOverflow || last.right - first.left > width + 1;
+    previous.hidden = !canScroll;
+    next.hidden = !canScroll;
+    if (!canScroll) {
+      if (!leading.length) return;
+      clearTimeout(settleTimer);
+      stopAnimation();
+      for (const copy of [...leading, ...trailing]) copy.remove();
+      leading = [];
+      trailing = [];
+      cardWidth = 0;
+      activeIndex = 0;
+      target = null;
+      strip.scrollLeft = 0;
+      return;
+    }
+
+    if (!leading.length) {
+      leading = copyCards();
+      // Leave room to advance two cards across the seam when the whole row fits.
+      trailing = [...copyCards(), ...copyCards(cards.slice(0, step))];
+      strip.prepend(...leading);
+      strip.append(...trailing);
+    }
+    const cycleWidth = cards[0].getBoundingClientRect().left - leading[0].getBoundingClientRect().left;
     const nextCardWidth = cycleWidth / cards.length;
-    if (!width || (width === visibleWidth && Math.abs(nextCardWidth - cardWidth) < .01)) return;
+    if (width === visibleWidth && Math.abs(nextCardWidth - cardWidth) < .01) return;
     clearTimeout(settleTimer);
     stopAnimation();
     cardWidth = nextCardWidth;
@@ -2023,7 +2136,7 @@ function bindShelf(shelf, signal) {
   previous.addEventListener("click", () => move(-1), { signal });
   next.addEventListener("click", () => move(1), { signal });
   strip.addEventListener("scroll", () => {
-    if (animation) return;
+    if (animation || !cardWidth) return;
     clearTimeout(settleTimer);
     const atEdge = strip.scrollLeft <= 1 || strip.scrollLeft + visibleWidth >= strip.scrollWidth - 1;
     if (atEdge) settle();
@@ -2047,15 +2160,20 @@ function render({ focus = false, scroll = true, animateLanguage = false } = {}) 
   const state = route();
   const { page, id, params } = state;
   const film = filmById[id];
+  const showReview = user && pendingReview && pendingReview === location.hash;
+  if (user) pendingReview = "";
   const accountPages = accountLinks().map(([name]) => name);
   if (accountPages.includes(page) && !user) {
     returnTo = location.hash;
+    pendingFollow = "";
+    pendingReview = "";
     location.replace("#/dang-nhap");
     return;
   }
   if (!user && !["dang-nhap", "dang-ky", "otp", "xac-nhan-otp", "quen-mat-khau"].includes(page)) {
     returnTo = "";
     pendingFollow = "";
+    pendingReview = "";
   }
   if (trailer.open) trailer.close();
   if (resultDialog.open) resultDialog.close();
@@ -2069,10 +2187,6 @@ function render({ focus = false, scroll = true, animateLanguage = false } = {}) 
   let episode;
   if (!page) {
     main.innerHTML = homePage();
-    const events = new AbortController();
-    bindHeroTitles(main.querySelector("#hero"), events.signal);
-    main.querySelectorAll(".shelf").forEach(shelf => bindShelf(shelf, events.signal));
-    disposePage = () => events.abort();
   } else if (page === "kham-pha") main.innerHTML = catalogPage(params);
   else if (page === "phim" && film) main.innerHTML = detailPage(film);
   else if (page === "xem" && film) {
@@ -2104,25 +2218,43 @@ function render({ focus = false, scroll = true, animateLanguage = false } = {}) 
   else if (page === "dieu-khoan") main.innerHTML = termsPage();
   else main.innerHTML = `<div class="frame inner-page">${emptyState("movie", bi("Không tìm thấy trang", "Page not found"), bi("Liên kết có thể đã thay đổi.", "This link may have changed."), "#/", bi("Về trang chủ", "Go home"))}</div>`;
 
+  const shelves = main.querySelectorAll(".shelf");
+  if (shelves.length) {
+    const events = new AbortController();
+    const heroSection = main.querySelector("#hero");
+    if (heroSection) bindHeroTitles(heroSection, events.signal);
+    shelves.forEach(shelf => bindShelf(shelf, events.signal, shelf.classList.contains("similar-section")));
+    const disposeContent = disposePage;
+    disposePage = () => {
+      events.abort();
+      disposeContent();
+    };
+  }
+
   const heading = page ? main.querySelector("h1, .empty-state h2")?.textContent.trim() : bi("Khám phá phim", "Discover films");
   document.title = `${heading || bi("Khám phá phim", "Discover films")} | Rạp Nhà`;
   if (focus) main.focus({ preventScroll: true });
-  if (scroll) {
+  if (showReview) {
+    main.querySelector(".reviews-section")?.scrollIntoView({ block: "start" });
+    main.querySelector("#reviews-title")?.focus({ preventScroll: true });
+  } else if (scroll) {
     if (page === "gioi-thieu" && id === "lien-he") document.querySelector("#lien-he")?.scrollIntoView({ block: "start" });
     else window.scrollTo(0, 0);
   }
   syncBackToTop();
 }
 
-function replaceAccountContent(markup, selector) {
+function replaceAccountContent(view, selector) {
   closeFilmPreview();
-  main.querySelector(".account-content").innerHTML = markup;
+  main.querySelector(".account-content").innerHTML = view.body ?? view;
+  if (view.toolbar) main.querySelector(".account-toolbar").innerHTML = view.toolbar;
   if (selector) main.querySelector(selector)?.focus({ preventScroll: true });
 }
 
 function toggleFollow(film, button) {
   if (!user) {
     pendingFollow = film.id;
+    pendingReview = "";
     returnTo = routeToFilm(film);
     go("#/dang-nhap");
     return;
@@ -2188,24 +2320,7 @@ document.addEventListener("submit", event => {
     submitPasswordChange(form);
   } else if (form.id === "review-form") {
     event.preventDefault();
-    const film = filmById[form.dataset.film];
-    if (!film) return;
-    const data = new FormData(form);
-    const author = String(data.get("author") ?? "").trim() || user?.name || bi("Khán giả Rạp Nhà", "Rạp Nhà viewer");
-    const text = String(data.get("comment") ?? "").trim();
-    const rating = Math.min(5, Math.max(1, Number(form.dataset.rating) || 5));
-    if (text.length < 5) {
-      formError(form, bi("Vui lòng nhập nội dung bình luận tối thiểu 5 ký tự.", "Please write at least 5 characters for your comment."));
-      form.elements.namedItem("comment")?.focus();
-      return;
-    }
-    const key = `reviews.${film.id}`;
-    const existing = read(key, []);
-    const entry = { id: `u-${Date.now()}`, author, rating, text, date: now() };
-    write(key, [entry, ...existing].slice(0, 50));
-    const section = form.closest(".reviews-section");
-    if (section) section.outerHTML = reviewsSection(film);
-    notify(bi("Đã gửi đánh giá và bình luận của bạn.", "Your review and comment have been posted."));
+    submitReview(form);
   } else if (form.id === "contact-form") {
     event.preventDefault();
     const data = new FormData(form);
@@ -2265,6 +2380,16 @@ document.addEventListener("focusin", event => {
 
 document.addEventListener("change", event => {
   const element = event.target;
+  if (element.form?.id === "review-form" && element.name === "rating") {
+    setReviewRating(element.form, element.value);
+    return;
+  }
+  if (element.id === "review-stars-filter" || element.id === "review-sort") {
+    if (element.id === "review-stars-filter") reviewView.rating = Number(element.value);
+    else reviewView.sort = element.value;
+    updateReviewList(element.closest(".reviews-section"));
+    return;
+  }
   if (element.id === "episode-part") {
     const state = route();
     const film = filmById[state.id];
@@ -2347,9 +2472,18 @@ document.addEventListener("click", event => {
     setHeaderPopover(button, button.getAttribute("aria-expanded") === "false");
   } else if (action === "toggle-language") {
     applyLanguage(bi("en", "vi"), '[data-action="toggle-language"]');
-  } else if (action === "rate-star") {
-    const form = button.closest("#review-form");
-    if (form) setReviewRating(form, button.dataset.value);
+  } else if (action === "review-signin") {
+    pendingFollow = "";
+    returnTo = location.hash;
+    pendingReview = returnTo;
+    go("#/dang-nhap");
+  } else if (action === "review-clear-filter") {
+    const section = button.closest(".reviews-section");
+    const filter = section.querySelector("#review-stars-filter");
+    reviewView.rating = 0;
+    filter.value = "0";
+    filter.focus({ preventScroll: true });
+    updateReviewList(section);
   } else if (action === "clear-search") {
     const input = document.querySelector("#search-input");
     input.value = "";
