@@ -30,8 +30,17 @@ Lịch sử chỉnh sửa
 18. Đặt nút mũi tên tròn ở mép trái và phải của cả sáu hàng phim trên trang chủ, căn giữa theo chiều cao poster. Mỗi lần bấm cuộn hai phim và có thể cuộn vòng theo cả hai chiều.
 19. Bỏ gạch chân khi rê chuột lên **Xem tất cả**. Chữ sáng nhẹ để báo liên kết đang được trỏ tới.
 20. Cho menu avatar co theo tên và email để giảm khoảng trống bên phải. Menu chỉ mở khi kích hoạt nút, trượt nhẹ khi mở và đóng ngay. Mũi tên đổi đỏ khi rê chuột và xoay theo trạng thái mở hoặc đóng. Nút **Đăng xuất** có nền đỏ trầm khi rê chuột hoặc chọn bằng bàn phím.
+21. Ổn định đầu trang và vị trí cuộn khi đổi **VI | EN**. Gạch đỏ bên dưới mục đang chọn căn theo độ rộng của chữ. Biểu tượng và nhãn đăng nhập cùng nằm giữa nút ở cả hai ngôn ngữ.
+22. Căn menu bên trái ở cùng vị trí trên bốn trang tài khoản. Đưa số đếm và bộ lọc ở **Lịch sử xem**, số đếm và ô sắp xếp ở **Theo dõi** lên cạnh tiêu đề. Làm đậm chữ số và căn hàng phim đầu tiên ngang mép trên của menu. Làm rõ trạng thái đang chọn bằng vạch đỏ trong gợi ý tìm kiếm và dấu tích trong bộ lọc lịch sử.
+23. Cho cả khách đọc, lọc bình luận theo mức 1–5 sao và sắp xếp theo thời gian. Gửi **Đánh giá & Bình luận** cần đăng nhập và tự chọn số sao. Website đưa người dùng về đúng phim hoặc tập sau khi đăng nhập. Thêm mũi tên cho hàng **Phim cùng thể loại** khi có thẻ khuất.
+    - Cho phép mở nhiều câu hỏi thường gặp cùng lúc. Làm lại **Hướng dẫn sử dụng** với ảnh bìa và lối đi nhanh theo tác vụ. Giới hạn lớp nền ảnh bìa bên trong khung để viền bo góc đều màu. Bổ sung **Điều khoản sử dụng** cho bản demo bằng tiếng Việt và tiếng Anh.
+    - Kéo mép phải thẻ phim trong **Lịch sử xem** thẳng hàng với nút **Đã xem xong** trên desktop. Thanh tiến độ dài hơn và nút **Xóa khỏi lịch sử** nằm ngoài thẻ.
+24. Khi khách bấm **Theo dõi**, mở hộp thoại với tên phim in đậm và lớp phủ mờ nhẹ để người dùng vẫn thấy trang phim. Nút **Đăng nhập ngay** mở trang đăng nhập, còn **Để sau** đóng hộp thoại để tiếp tục xem thông tin phim. Sau khi đăng nhập thành công, website quay lại phim và lưu vào danh sách.
+25. Tách nút **Xóa khỏi lịch sử** ra mép phải, bên ngoài thẻ phim, để giảm bấm nhầm khi chọn **Xem tiếp**. Trên desktop, nút xóa hiện khi rê chuột qua hàng hoặc điều hướng bằng bàn phím. Nút xóa và nút đăng nhập ở đầu trang hoặc trong phần bình luận chuyển sang nền đỏ đặc khi được trỏ hoặc chọn bằng bàn phím.
+26. Làm rõ nút **Xem tiếp** bằng nền đỏ trầm và viền sáng hơn. Sau khi mở rộng thẻ **Lịch sử xem**, dịch riêng nút sang phải cho cân với mép thẻ. Khi rê chuột, biểu tượng dịch nhẹ trong nút, viền hàng phim sáng lên và nút xóa hiện hoặc ẩn dần.
 
-Xem lý do, kết quả và gợi ý minh họa cho từng mốc trong [lịch sử chỉnh sửa chi tiết](CHANGELOG.md).
+Xem diễn giải từng mốc và cách kiểm tra trên bản web. [Lịch sử chi tiết](CHANGELOG.md) · [Danh sách lỗi đã xử lý](BUGS.md)
+
 ## Giới hạn bản demo
 ### Lớn:
 
@@ -42,7 +51,7 @@ Xem lý do, kết quả và gợi ý minh họa cho từng mốc trong [lịch s
 
 ### Bé:
 
-(**chương 4**) - Câu hỏi thường gặp: Chưa có hiệu ứng khi chuyển giữa các câu hỏi.
+(**chương 4**) - Câu hỏi thường gặp: Mũi tên chuyển nhẹ, nội dung câu trả lời mở và đóng ngay.
 (**chương 4**) - Trang chủ: Banner chưa tự động chuyển phim để quảng bá.
 
 Xem [giới hạn chi tiết và các điểm cần cải tiến](DEMO_LIMITATIONS.md).

@@ -194,6 +194,8 @@ function shell(state, animateLanguage) {
   ];
   const currentQuery = state.params.get("q") ?? "";
   const languageToggleLabel = bi("VI | EN. Đổi từ tiếng Việt sang tiếng Anh", "VI | EN. Switch from English to Vietnamese");
+  const signInIcon = icon("user", 17);
+  const signInLabel = headerLabel(`${signInIcon}<span class="login-text">Đăng nhập</span>`, `${signInIcon}<span class="login-text">Sign in</span>`);
   header.innerHTML = `<div class="header-inner frame">
     ${brand()}
     <nav class="main-nav" aria-label="${bi("Điều hướng chính", "Main navigation")}">
@@ -221,7 +223,7 @@ function shell(state, animateLanguage) {
             ${accountLinks().map(([id, glyph, label]) => `<a href="#/${id}">${icon(glyph, 18)}${label}</a>`).join("")}
             <button type="button" class="logout" data-action="logout">${icon("logout", 18)}${bi("Đăng xuất", "Sign out")}</button>
           </div>`
-      : `<a class="login-link" href="#/dang-nhap" aria-label="${bi("Đăng nhập", "Sign in")}">${icon("user", 17)}${headerLabel("Đăng nhập", "Sign in")}</a>`}</div>
+      : `<a class="login-link" href="#/dang-nhap" aria-label="${bi("Đăng nhập", "Sign in")}">${signInLabel}</a>`}</div>
     </div>
   </div>`;
   bindGenreMenu();
@@ -245,9 +247,13 @@ function applyLanguage(lang, focusSelector = "") {
   const values = form && new FormData(form);
   const checkedNames = form ? [...form.querySelectorAll('input[type="checkbox"]')].filter(c => c.checked).map(c => c.name) : [];
   const reviewRating = form?.id === "review-form" ? form.elements.rating.value : null;
+  const faqOpen = [...main.querySelectorAll(".faq-list details")].map(detail => detail.open);
   if (main.querySelector(".player.is-playing")) autoplayRoute = location.hash;
   document.documentElement.classList.add("is-switching-language");
   render({ scroll: false, animateLanguage: true });
+  main.querySelectorAll(".faq-list details").forEach((detail, index) => {
+    detail.open = faqOpen[index];
+  });
   if (values) {
     const replacement = document.getElementById(form.id);
     if (replacement) {
@@ -951,7 +957,7 @@ function detailPage(film) {
             ${filmStats(film)}
             <div class="actions"><a class="button primary" href="${routeToPlayer(film, recent?.episode)}">${icon("play", 22)}${playLabel}</a>
               <button class="button secondary" type="button" data-action="trailer" data-film="${film.id}">${icon("trailer", 20)} Trailer</button>
-              <button class="button secondary follow-button" type="button" data-action="follow" data-film="${film.id}" aria-pressed="${saved}">${icon(saved ? "check" : "bookmark", 18)}${bi("Theo dõi", "Watchlist")}</button>
+              <button class="button secondary follow-button" type="button" data-action="follow" data-film="${film.id}" ${user ? `aria-pressed="${saved}"` : 'aria-haspopup="dialog"'}>${icon(saved ? "check" : "bookmark", 18)}${bi("Theo dõi", "Watchlist")}</button>
             </div>
           </div>
         </div>
@@ -1336,6 +1342,25 @@ function showRecoveryResult({ title, message, success = false, input, buttonLabe
   resultDialog.showModal();
 }
 
+function showFollowSignIn(film, trigger) {
+  const hash = location.hash;
+  const filmName = `<strong>${escapeHtml(film.title)}</strong>`;
+  const message = bi(`Bạn cần đăng nhập để thêm ${filmName} vào danh sách theo dõi.`, `Sign in to add ${filmName} to your watchlist.`);
+  resultDialog.dataset.outcome = "signin";
+  resultDialog.innerHTML = `<form method="dialog">
+    <button class="icon-button result-close" type="submit" aria-label="${bi("Đóng hộp thoại", "Close dialog")}">${icon("x")}</button>
+    <span class="result-icon">${icon("user", 28)}</span>
+    <h2 id="result-title">${bi("Đăng nhập để theo dõi", "Sign in to save this film")}</h2>
+    <p id="result-message">${message}</p>
+    <button class="button primary full" type="button" data-action="confirm-follow-signin" data-film="${escapeHtml(film.id)}" autofocus>${bi("Đăng nhập ngay", "Sign in now")} ${icon("arrow", 17)}</button>
+    <button class="text-button" type="submit">${bi("Để sau", "Not now")}</button>
+  </form>`;
+  resultDialog.addEventListener("close", () => {
+    if (location.hash === hash && trigger.isConnected) trigger.focus({ preventScroll: true });
+  }, { once: true });
+  resultDialog.showModal();
+}
+
 function loadingPage(message = "") {
   return `<section class="loading-stage" aria-labelledby="loading-title">
     <div class="loading-content">
@@ -1358,10 +1383,8 @@ function field(name, label, options = {}) {
 function authPage(kind) {
   const register = kind === "dang-ky";
   const name = register ? bi("Đăng ký", "Create account") : bi("Đăng nhập", "Sign in");
-  const filmToFollow = filmById[pendingFollow];
   let subtitle = bi("Tiếp tục hành trình xem phim của bạn.", "Continue watching your favourite films.");
   if (register) subtitle = bi("Tạo tài khoản để lưu phim và xem tiếp bất cứ lúc nào.", "Create an account to save films and keep watching.");
-  else if (filmToFollow) subtitle = bi(`Đăng nhập để thêm ${filmToFollow.title} vào danh sách theo dõi.`, `Sign in to add ${filmToFollow.title} to your watchlist.`);
   else if (pendingReview) subtitle = bi("Đăng nhập để viết đánh giá phim.", "Sign in to write a review.");
   const remembered = !register ? read("remembered", null) : null;
   const emailValue = register ? draft?.email : (signInEmail || remembered?.email || "");
@@ -1862,13 +1885,17 @@ function historyPage() {
       const tracked = Number.isFinite(item.progress);
       const finished = tracked && item.progress >= .98;
       const action = !tracked ? bi("Mở lại", "Reopen") : finished ? bi("Xem lại", "Rewatch") : bi("Xem tiếp", "Resume");
-      return `<article class="panel history-card">
-        <a class="history-art" href="${routeToPlayer(film, item.episode)}" aria-label="${film.title}"><img src="${episodeArt(film, item.episode)}" alt="" loading="lazy"></a>
-        <div class="history-info"><h2><a href="${routeToFilm(film)}">${film.title}</a></h2>
-          <p>${film.episodeCount > 1 ? episodeProgressLabel(item.episode, film.episodeCount) : typeOf(film)} · ${prettyDate(item.viewed)}</p>
-          ${tracked ? `<div class="progress-row"><progress value="${item.progress}" max="1" aria-label="${bi("Tiến độ xem", "Watch progress")}"></progress><span>${progressText(item.progress)}</span></div>` : `<span class="source-status">${bi("Đã mở", "Opened")}</span>`}</div>
-        <div class="history-actions"><a class="button secondary small" href="${routeToPlayer(film, item.episode)}">${icon(finished ? "check" : tracked ? "play" : "arrow", 16)}${action}</a>
-          ${iconButton("trash", bi("Xóa khỏi lịch sử", "Remove from history"), `data-action="remove-history" data-film="${film.id}" data-episode="${item.episode}"`)}</div>
+      const title = film.episodeCount > 1 ? `${film.title} · ${episodeLabel(item.episode)}` : film.title;
+      const removeLabel = bi(`Xóa khỏi lịch sử · ${title}`, `Remove from history · ${title}`);
+      return `<article class="history-row">
+        <div class="panel history-card">
+          <a class="history-art" href="${routeToPlayer(film, item.episode)}" aria-label="${escapeHtml(title)}"><img src="${episodeArt(film, item.episode)}" alt="" loading="lazy"></a>
+          <div class="history-info"><h2><a href="${routeToFilm(film)}">${film.title}</a></h2>
+            <p>${film.episodeCount > 1 ? episodeProgressLabel(item.episode, film.episodeCount) : typeOf(film)} · ${prettyDate(item.viewed)}</p>
+            ${tracked ? `<div class="progress-row"><progress value="${item.progress}" max="1" aria-label="${bi("Tiến độ xem", "Watch progress")}"></progress><span>${progressText(item.progress)}</span></div>` : `<span class="source-status">${bi("Đã mở", "Opened")}</span>`}</div>
+          <a class="button secondary small history-resume" href="${routeToPlayer(film, item.episode)}">${icon(finished ? "check" : tracked ? "play" : "arrow", 16)}${action}</a>
+        </div>
+        <div class="remove-rail">${iconButton("trash", removeLabel, `data-action="remove-history" data-film="${film.id}" data-episode="${item.episode}"`)}</div>
       </article>`;
     }).join("")}</div>` : emptyState("clock", bi("Chưa có phim ở đây", "No films here yet"), bi("Phát một phim hoặc tập để lưu tiến độ ở đây.", "Play a film or episode to save progress here."), catalogUrl(), bi("Khám phá phim", "Discover films"));
   return { toolbar, body };
@@ -1934,55 +1961,69 @@ function aboutPage() {
 }
 
 function guidePage() {
-  const steps = [
+  const topics = [
     {
       glyph: "search",
-      title: bi("1. Tìm kiếm phim nhanh", "1. Quick film search"),
-      body: bi("Nhập tên tiếng Việt có dấu, không dấu (ví dụ: hai phuong) hoặc tên quốc tế (Furie) vào ô tìm kiếm trên đầu trang để nhận gợi ý tức thì kèm poster và năm phát hành.", "Type Vietnamese titles with or without accents (e.g., hai phuong) or international titles (Furie) into the header search bar for instant suggestions with posters and years."),
+      title: bi("Tìm phim theo tên", "Find a film by title"),
+      body: bi("Nhập Hai Phượng, hai phuong hoặc Furie vào ô tìm kiếm. Chọn một gợi ý để mở trang phim hoặc nhấn Enter để xem kết quả.", "Type Hai Phượng, hai phuong or Furie in the search box. Pick a suggestion to open the film, or press Enter to see the results."),
       href: catalogUrl({ q: "hai phuong" }),
-      cta: bi("Thử tìm Hai Phượng", "Try searching Furie"),
+      cta: bi("Thử tìm Hai Phượng", "Try searching for Furie"),
     },
     {
       glyph: "sliders",
-      title: bi("2. Lọc & khám phá danh mục", "2. Filter & browse catalogue"),
-      body: bi("Mở Phim lẻ, Phim bộ, Thể loại hoặc bấm Xem tất cả ở từng hàng phim. Kết hợp 6 tiêu chí lọc (Loại phim, Thể loại, Năm, Quốc gia, Điểm đánh giá, Sắp xếp) và xóa nhanh từng điều kiện bằng thẻ tag bên dưới.", "Open Movies, Series, Genres, or View all on any home shelf. Combine 6 filter controls (Type, Genre, Year, Country, Rating, Sort) and clear individual tags below the bar."),
+      title: bi("Lọc danh mục", "Filter the catalogue"),
+      body: bi("Lọc theo loại phim, thể loại, năm, quốc gia hoặc điểm đánh giá. Bấm vào thẻ bên dưới để bỏ một điều kiện, hoặc dùng ô Sắp xếp để đổi thứ tự phim.", "Filter by type, genre, year, country or rating. Remove a filter using its tag below the controls, or use Sort by to reorder the results."),
       href: catalogUrl(),
-      cta: bi("Mở trang Khám phá", "Open Discover"),
+      cta: bi("Mở danh mục", "Browse the catalogue"),
+    },
+    {
+      glyph: "play",
+      title: bi("Dùng trình phát", "Use the demo player"),
+      body: bi("Bấm Phát để thử trình phát mô phỏng. Dùng phím ← hoặc → để tua 10 giây, hoặc mở Cài đặt trình phát để thử các tùy chọn phụ đề và chất lượng mẫu.", "Press Play to try the demo player. Use ← or → to skip 10 seconds, or open the player settings to try its subtitle and quality options."),
+      href: routeToPlayer(filmById["khi-cuoc-doi-cho-ban-qua-quyt"]),
+      cta: bi("Thử trình phát với Tập 1", "Try the player with Episode 1"),
     },
     {
       glyph: "bookmark",
-      title: bi("3. Lưu danh sách theo dõi", "3. Save to your watchlist"),
-      body: bi("Sau khi đăng nhập, bấm nút Theo dõi trên trang giới thiệu phim để lưu tựa phim yêu thích. Mở mục Theo dõi trong menu tài khoản để sắp xếp theo năm phát hành hoặc ngày thêm.", "Once signed in, press Watchlist on any film page to save titles for later. Open Watchlist from the account menu to sort by release year or date added."),
+      title: bi("Lưu phim để xem sau", "Save films for later"),
+      body: bi("Đăng nhập rồi bấm Theo dõi trên trang giới thiệu phim. Mở mục Theo dõi trong menu tài khoản để tìm lại phim hoặc sắp xếp theo ngày thêm.", "Sign in and select Watchlist on a film page. Open Watchlist from the account menu to find saved films or sort them by date added."),
       href: "#/theo-doi",
       cta: bi("Mở danh sách Theo dõi", "Open Watchlist"),
     },
     {
       glyph: "clock",
-      title: bi("4. Theo dõi lịch sử xem", "4. Manage watch history"),
-      body: bi("Mỗi phim hoặc tập bạn phát trên trình phát đều tự động lưu mốc thời gian. Truy cập Lịch sử xem để xem tổng số phim đã xem, lọc Đang xem / Đã xem xong và bấm Xem tiếp ngay tại vị trí dừng.", "Every film or episode you play automatically saves its playback timestamp. Visit Watch history to see total titles watched, filter by In progress or Completed, and resume right where you left off."),
+      title: bi("Tiếp tục xem dở", "Pick up where you left off"),
+      body: bi("Sau khi đăng nhập, mở Lịch sử xem và chọn Đang xem. Bấm Xem tiếp để quay lại vị trí đã lưu của phim hoặc tập.", "After signing in, open Watch history and select In progress. Choose Resume to return to the saved position in the film or episode."),
       href: "#/lich-su",
-      cta: bi("Mở Lịch sử xem", "Open Watch history"),
+      cta: bi("Mở Lịch sử xem", "Open watch history"),
     },
     {
-      glyph: "play",
-      title: bi("5. Dùng trình phát & đổi ngôn ngữ", "5. Use the player & switch language"),
-      body: bi("Trong trình phát, dùng nút Phát/Tạm dừng, tua lùi hoặc tới 10 giây (hoặc phím ← / →), chuyển tập ở phim bộ và tùy chỉnh phụ đề/chất lượng. Bấm nút VI | EN trên thanh đầu trang để chuyển sang ngôn ngữ còn lại.", "Inside the player, use Play/Pause, skip back/forward 10 seconds (or ← / → keys), switch series episodes, and adjust subtitles or quality. Press the VI | EN button in the header to switch languages."),
-      href: "#/phim/khi-cuoc-doi-cho-ban-qua-quyt",
-      cta: bi("Xem thử phim bộ", "Try a series page"),
+      glyph: "globe",
+      title: bi("Đổi ngôn ngữ", "Change the language"),
+      body: bi("Bấm VI | EN ở đầu trang để đổi giữa tiếng Việt và tiếng Anh. Khi đã đăng nhập, bạn cũng có thể đổi ngôn ngữ trong Cài đặt.", "Use VI | EN in the header to switch between Vietnamese and English. You can also change the language in Settings after signing in."),
+      href: "#/cai-dat",
+      cta: bi("Mở Cài đặt", "Open Settings"),
     },
   ];
   return `<div class="frame inner-page guide-page">
     <div class="crumb"><a href="#/">${bi("Trang chủ", "Home")}</a>${icon("right", 14)}<span>${bi("Hướng dẫn sử dụng", "User guide")}</span></div>
-    ${pageTitle(bi("Hướng dẫn sử dụng", "User guide"), bi("Các bước ngắn gọn giúp bạn tìm kiếm, lọc phim, lưu theo dõi, xem lịch sử và sử dụng trình phát Rạp Nhà hiệu quả.", "Quick step-by-step guide to searching, filtering, saving watchlists, viewing history, and using the Rạp Nhà player."))}
+    <header class="panel guide-hero">
+      ${pageTitle(bi("Hướng dẫn sử dụng", "User guide"), bi("Tìm phim, lưu vào danh sách theo dõi hoặc xem tiếp từ vị trí đã dừng.", "Find a film, save it for later or pick up where you left off."))}
+      <a class="button primary small" href="#/">${icon("movie", 17)} ${bi("Khám phá Trang chủ", "Explore the homepage")}</a>
+    </header>
     <div class="guide-grid">
-      ${steps.map(step => `<article class="panel guide-card">
-        <span class="auth-icon">${icon(step.glyph, 22)}</span>
-        <h2>${step.title}</h2>
-        <p>${step.body}</p>
-        <a class="guide-link" href="${escapeHtml(step.href)}">${step.cta} ${icon("arrow", 15)}</a>
+      ${topics.map(topic => `<article class="panel guide-card">
+        <span class="guide-icon">${icon(topic.glyph, 21)}</span>
+        <h2>${topic.title}</h2>
+        <p>${topic.body}</p>
+        <a class="guide-link" href="${escapeHtml(topic.href)}">${topic.cta} ${icon("arrow", 15)}</a>
       </article>`).join("")}
     </div>
-    <div class="faq-contact"><span>${bi("Vẫn còn thắc mắc?", "Still have questions?")}</span><a href="#/faq">${bi("Xem Câu hỏi thường gặp", "View FAQ")} ${icon("arrow", 15)}</a><a href="#/gioi-thieu/lien-he">${bi("Gửi phản hồi cho nhóm", "Contact the team")} ${icon("arrow", 15)}</a></div>
+    <nav class="panel guide-help faq-contact" aria-label="${bi("Hỗ trợ", "Support")}">
+      <strong>${bi("Bạn cần hỗ trợ thêm?", "Need more help?")}</strong>
+      <a href="#/faq">${bi("Câu hỏi thường gặp", "Frequently asked questions")} ${icon("arrow", 15)}</a>
+      <a href="#/gioi-thieu/lien-he">${bi("Liên hệ nhóm", "Contact the team")} ${icon("arrow", 15)}</a>
+    </nav>
   </div>`;
 }
 
@@ -1995,15 +2036,37 @@ function faqPage() {
     [bi("Tôi đổi ngôn ngữ giao diện ở đâu?", "How do I change the interface language?"), bi("Bấm trực tiếp công tắc VI | EN ở thanh đầu trang (cạnh nút tài khoản) hoặc đổi trong trang Cài đặt.", "Click the VI | EN switch directly in the top header (next to the account button) or change it on the Settings page.")],
   ];
   return `<div class="frame inner-page faq-page">${pageTitle(bi("Câu hỏi thường gặp", "Frequently asked questions"), bi("Tìm câu trả lời về tài khoản, phim và trình phát Rạp Nhà.", "Find answers about your account, films and the Rạp Nhà player."))}
-    <div class="faq-list">${questions.map(([question, answer], index) => `<details class="panel" name="faq" ${index ? "" : "open"}><summary>${question} ${icon("down", 20)}</summary><p>${answer}</p></details>`).join("")}</div>
+    <div class="faq-list">${questions.map(([question, answer], index) => `<details class="panel"${index === 0 ? " open" : ""}><summary>${question} ${icon("down", 20)}</summary><p>${answer}</p></details>`).join("")}</div>
     <div class="faq-contact"><span>${bi("Bạn cần hỗ trợ thêm?", "Need more help?")}</span><a href="#/huong-dan">${bi("Hướng dẫn sử dụng", "User guide")} ${icon("arrow", 15)}</a><a href="#/gioi-thieu/lien-he">${bi("Liên hệ", "Contact")} ${icon("arrow", 15)}</a></div></div>`;
 }
 
 function termsPage() {
-  return `<div class="frame inner-page faq-page">${pageTitle(bi("Điều khoản", "Terms"))}
-    <section class="panel terms-panel"><h2>${bi("Bản trình diễn IE106", "IE106 demonstration")}</h2>
-    <p>${bi("Bản demo dùng ảnh tĩnh để mô phỏng phát phim. Trailer được nhúng từ YouTube.", "The demo uses still images to simulate playback. Trailers are embedded from YouTube.")}</p>
-    <p>${bi("Thông tin đăng ký, lịch sử, theo dõi và cài đặt lưu trong trình duyệt đang dùng. Bạn có thể xóa chúng trong phần dữ liệu trang web của trình duyệt.", "Registration, history, watchlist and settings are stored in your browser. You can clear them from your browser’s site data settings.")}</p></section></div>`;
+  const sections = [
+    [bi("Phạm vi sử dụng", "Scope of use"), bi(
+      "Rạp Nhà là bản trình diễn của đồ án IE106 để thực hành và đánh giá thiết kế giao diện. Bạn có thể dùng website để trải nghiệm các luồng tìm phim, quản lý danh sách và xem thử trình phát.",
+      "Rạp Nhà is an IE106 course demo for practising and evaluating interface design. You can use it to try film search, manage a watchlist, and explore the player.",
+    )],
+    [bi("Tài khoản và dữ liệu trên trình duyệt", "Accounts and browser data"), bi(
+      "Đăng ký và xác nhận OTP được mô phỏng. Hãy dùng email và mật khẩu dành riêng cho thử nghiệm. Tài khoản, lịch sử, danh sách theo dõi và cài đặt được lưu trong trình duyệt đang dùng. Bạn có thể xóa các mục này bằng cách xóa dữ liệu trang web trong cài đặt trình duyệt.",
+      "Registration and OTP verification are simulated. Use an email address and password intended for testing. Your account, history, watchlist and preferences are stored in your current browser. You can remove them by clearing the site data in your browser settings.",
+    )],
+    [bi("Phim, hình ảnh và trailer", "Films, images and trailers"), bi(
+      "Trình phát dùng ảnh tĩnh để mô phỏng thao tác xem. Poster và ảnh phim được dùng để minh họa cho đồ án. Trailer được phát qua YouTube khi video nguồn còn khả dụng.",
+      "The player uses still images to demonstrate playback controls. Posters and film images illustrate the project. Trailers play through YouTube while the source videos are available.",
+    )],
+    [bi("Đánh giá và phản hồi", "Reviews and feedback"), bi(
+      "Khi gửi bình luận, hãy góp ý về bộ phim và tôn trọng người khác. Tránh đưa thông tin cá nhân hoặc tiết lộ tình tiết quan trọng khi chưa báo trước. Bình luận và phản hồi qua biểu mẫu demo được lưu trên trình duyệt.",
+      "Keep reviews about the film and be respectful of others. Avoid sharing personal information or revealing key plot points without warning. Reviews and feedback submitted through the demo form are stored in your browser.",
+    )],
+  ];
+  return `<div class="frame inner-page terms-page">
+    <div class="crumb"><a href="#/">${bi("Trang chủ", "Home")}</a>${icon("right", 14)}<span>${bi("Điều khoản sử dụng", "Terms of use")}</span></div>
+    ${pageTitle(bi("Điều khoản sử dụng", "Terms of use"), bi("Áp dụng cho bản trình diễn Rạp Nhà của đồ án IE106.", "These terms apply to the Rạp Nhà IE106 course demo."))}
+    <div class="panel terms-panel">
+      ${sections.map(([title, body]) => `<section><h2>${title}</h2><p>${body}</p></section>`).join("")}
+    </div>
+    <div class="faq-contact"><span>${bi("Bạn có câu hỏi về bản trình diễn?", "Have a question about the demo?")}</span><a href="#/gioi-thieu/lien-he">${bi("Liên hệ nhóm", "Contact the team")} ${icon("arrow", 15)}</a></div>
+  </div>`;
 }
 
 function bindShelf(shelf, signal, onlyWhenOverflow) {
@@ -2253,10 +2316,7 @@ function replaceAccountContent(view, selector) {
 
 function toggleFollow(film, button) {
   if (!user) {
-    pendingFollow = film.id;
-    pendingReview = "";
-    returnTo = routeToFilm(film);
-    go("#/dang-nhap");
+    showFollowSignIn(film, button);
     return;
   }
   const saved = isFollowing(film);
@@ -2499,6 +2559,13 @@ document.addEventListener("click", event => {
     button.focus({ preventScroll: true });
   } else if (action === "trailer") openTrailer(filmById[button.dataset.film], button);
   else if (action === "follow") toggleFollow(filmById[button.dataset.film], button);
+  else if (action === "confirm-follow-signin") {
+    pendingFollow = button.dataset.film;
+    pendingReview = "";
+    returnTo = location.hash;
+    resultDialog.close();
+    go("#/dang-nhap");
+  }
   else if (action === "password") {
     const field = document.getElementById(button.getAttribute("aria-controls"));
     field.type = field.type === "password" ? "text" : "password";
@@ -2533,8 +2600,12 @@ document.addEventListener("click", event => {
     historyFilter = button.dataset.value;
     replaceAccountContent(historyPage(), `[data-action=history-filter][data-value="${historyFilter}"]`);
   } else if (action === "remove-history") {
+    const index = [...main.querySelectorAll("[data-action=remove-history]")].indexOf(button);
     write(accountKey("history"), watchHistory().filter(item => item.id !== button.dataset.film || item.episode !== Number(button.dataset.episode)));
-    replaceAccountContent(historyPage(), ".history-actions button, [data-action=history-filter][aria-pressed=true]");
+    replaceAccountContent(historyPage());
+    const remaining = main.querySelectorAll("[data-action=remove-history]");
+    const nextFocus = remaining[Math.min(index, remaining.length - 1)] ?? main.querySelector("[data-action=history-filter][aria-pressed=true]");
+    nextFocus?.focus({ preventScroll: true });
     notify(bi("Đã xóa khỏi lịch sử xem.", "Removed from watch history."));
   }
 });

@@ -1,6 +1,6 @@
 # Lịch sử chỉnh sửa Rạp Nhà
 
-Các mốc trong tài liệu này do Phước thực hiện.
+Phước thực hiện các mốc dưới đây. Phần cập nhật theo góp ý của giảng viên ghi nhận đóng góp của Minh Quân.
 
 ## Từ wireframe đến giao diện tương tác
 
@@ -87,4 +87,46 @@ Bộ chọn ngôn ngữ nằm trong một biểu tượng quả địa cầu nh�
 
 Người dùng đã đăng nhập có thể đổi mật khẩu từ trang Cài đặt bằng cách nhập mật khẩu hiện tại rồi xác nhận mật khẩu mới. Tài khoản mẫu **Minh Quân** dùng email `minhquan@example.com` và có thể đặt mật khẩu lần đầu tại đây.
 
-Xem các luồng trình diễn trong [README](README.md) và các điểm còn mở trong [giới hạn bản demo](DEMO_LIMITATIONS.md).
+## Bổ sung theo góp ý của giảng viên
+
+Minh Quân bổ sung nút **VI | EN**, nút **Lên đầu trang** và các nhãn cho biết bộ lọc đang áp dụng. Trang giới thiệu phim làm rõ số tập và có thêm phần **Đánh giá & Bình luận** cùng hàng **Phim cùng thể loại**. Minh Quân cũng cập nhật các màn hình đăng nhập, đăng ký, OTP và Cài đặt, thêm trang **Hướng dẫn sử dụng** và biểu mẫu phản hồi ở trang **Liên hệ**.
+
+## Tinh chỉnh điều hướng và các hàng phim trên trang chủ
+
+Nút **VI | EN** được thu gọn và bo góc. Bấm ở bất kỳ vị trí nào trên nút để chuyển ngôn ngữ. Menu **Thể loại** mở sau khi giữ chuột khoảng 0,3 giây hoặc mở ngay khi bấm. Menu avatar mở khi bấm, co theo nội dung và có mũi tên xoay theo trạng thái. Nút **Đăng xuất** có nền đỏ trầm khi rê chuột hoặc dùng bàn phím.
+
+Hai mũi tên tròn được đặt ở hai mép của mỗi hàng phim, ngang giữa poster. Mỗi lượt bấm cuộn hai thẻ theo một trong hai hướng. **Xem tất cả** sáng nhẹ khi rê chuột và bỏ gạch chân.
+
+## Ổn định vị trí khi đổi ngôn ngữ
+
+Khi đổi **VI | EN**, các mục đầu trang giữ vị trí và trang giữ nguyên mức cuộn. Gạch đỏ dưới mục đang chọn vừa với nhãn của ngôn ngữ hiện tại. Cụm biểu tượng và chữ **Đăng nhập / Sign in** căn giữa trong nút ở cả hai ngôn ngữ.
+
+## Căn lại các trang tài khoản và làm rõ trạng thái đang chọn
+
+Menu bên trái giữ cùng vị trí trên **Trang cá nhân**, **Lịch sử xem**, **Theo dõi** và **Cài đặt** trên desktop. Ở Lịch sử xem và Theo dõi, số đếm được in đậm. Các điều khiển lọc hoặc sắp xếp nằm cạnh tiêu đề, để hàng phim đầu tiên ngang mép trên của menu.
+
+Dòng gợi ý tìm kiếm đang được chọn bằng phím mũi tên có vạch đỏ. Bộ lọc đang chọn trong Lịch sử xem có viền sáng và dấu tích để dễ nhận ra.
+
+## Làm rõ các thao tác trên Lịch sử xem
+
+Nút **Xem tiếp** dùng nền đỏ trầm và viền sáng hơn. Sau khi mở rộng thẻ, nút dịch sang phải khoảng 16 px ở màn hình 1366 px. Khi rê chuột, nền và viền chuyển màu nhẹ, biểu tượng nhích sang phải. Nút **Xóa khỏi lịch sử** nằm ngoài mép phải của thẻ để giảm bấm nhầm khi chọn Xem tiếp. Trên desktop, nút xóa hiện dần khi rê chuột qua hàng hoặc dùng bàn phím. Nút xóa có nền đỏ đặc khi được trỏ hoặc nhận tiêu điểm bàn phím.
+
+## Nhắc đăng nhập ngay tại trang phim
+
+Khi khách bấm **Theo dõi**, hộp thoại hiện ngay trên trang phim. Tên phim được in đậm và lớp phủ đủ nhẹ để người dùng vẫn thấy giao diện phía sau. **Để sau** đóng hộp thoại. **Đăng nhập ngay** mở trang đăng nhập. Khi đăng nhập thành công, website quay về đúng phim, lưu vào danh sách và hiện xác nhận. Nút Đăng nhập ở đầu trang và trong phần bình luận cũng chuyển sang nền đỏ đặc khi rê chuột hoặc dùng Tab.
+
+## Hoàn thiện bình luận và gợi ý phim liên quan
+
+Khách có thể đọc, lọc bình luận theo mức 1–5 sao và sắp xếp **Mới nhất** hoặc **Cũ nhất**. Sau khi đăng nhập từ phần bình luận, website đưa người dùng về đúng phim hoặc tập đang xem. Biểu mẫu lấy tên từ hồ sơ và để trống số sao để người dùng tự chọn.
+
+Hàng **Phim cùng thể loại** ở trang giới thiệu và trang xem phim có mũi tên trái, phải khi còn phim ngoài vùng nhìn thấy. Mỗi lượt bấm cuộn hai thẻ theo cách đang dùng ở Trang chủ.
+
+## Hoàn thiện FAQ, hướng dẫn và điều khoản
+
+Các câu hỏi trong FAQ mở và đóng độc lập, nên người dùng có thể đọc nhiều câu trả lời cùng lúc. Trang **Hướng dẫn sử dụng** dùng ảnh bìa, sáu mục theo tác vụ và liên kết mở trực tiếp màn hình cần thử. Lớp nền được cắt sát bên trong khung để viền bo góc lên màu đều. **Điều khoản sử dụng** mô tả phạm vi bản demo, dữ liệu lưu trên trình duyệt, hình ảnh và trailer, cách gửi bình luận và phản hồi. Cả ba trang hỗ trợ tiếng Việt và tiếng Anh.
+
+## Mở rộng hàng phim trong trang tài khoản
+
+Mép phải thẻ phim ở **Lịch sử xem** thẳng hàng với nút **Đã xem xong** trên desktop. Thanh tiến độ dài hơn. Nút **Xóa khỏi lịch sử** nằm ngoài thẻ và hiện khi rê chuột qua hàng hoặc điều hướng bằng bàn phím.
+
+Xem các luồng trình diễn trong [README](README.md), các lỗi đã xử lý trong [danh sách lỗi](BUGS.md) và các điểm còn mở trong [giới hạn bản demo](DEMO_LIMITATIONS.md).

@@ -24,8 +24,10 @@
 - Tài khoản mẫu **Minh Quân** dùng email `minhquan@example.com`, mật khẩu mặc định `rapnha123` (đổi được trong Cài đặt hoặc Quên mật khẩu), OTP xác nhận là `123456`. Các khóa lưu trữ tài khoản mẫu trước đây được dùng lại để giữ dữ liệu đã lưu.
 
 - Khi đổi **VI | EN**, đầu trang giữ nguyên vị trí ô điều hướng, gạch đỏ khớp với nhãn đang dùng và trang giữ vị trí cuộn.
-- Bốn trang tài khoản dùng cùng vị trí menu bên trái trên desktop. **Lịch sử xem** và **Theo dõi** đặt số đếm in đậm và bộ lọc hoặc ô sắp xếp cạnh tiêu đề. Nút xóa có trạng thái đỏ khi hover hoặc focus. Gợi ý tìm kiếm có vạch đỏ khi chọn bằng phím và bộ lọc lịch sử có dấu tích.
-- Trang đăng nhập khi mở từ **Theo dõi** giải thích hành động đang chờ. Phần **Đánh giá & Bình luận** cho khách đọc, lọc theo số sao và sắp xếp theo thời gian. Đăng nhập từ phần này sẽ quay về đúng phim hoặc tập. Người đã đăng nhập dùng tên hồ sơ và phải chọn sao trước khi gửi. **Phim cùng thể loại** dùng hàng cuộn với mũi tên khi có thẻ khuất.
+- Bốn trang tài khoản dùng cùng vị trí menu bên trái trên desktop. **Lịch sử xem** và **Theo dõi** đặt số đếm in đậm và bộ lọc hoặc ô sắp xếp cạnh tiêu đề. Nút **Xem tiếp** có nền đỏ trầm và chuyển màu nhẹ khi rê chuột. Thùng rác nằm ngoài mép phải thẻ, hiện dần khi rê chuột qua hàng hoặc điều hướng bằng bàn phím. Gợi ý tìm kiếm có vạch đỏ khi chọn bằng phím và bộ lọc lịch sử có dấu tích.
+- Khi khách bấm **Theo dõi**, hộp thoại trên trang phim có nút **Đăng nhập ngay** và **Để sau**. Đăng nhập thành công đưa người dùng về phim và lưu phim. Phần **Đánh giá & Bình luận** cho khách đọc, lọc theo số sao và sắp xếp theo thời gian. Đăng nhập từ phần này sẽ quay về đúng phim hoặc tập. Người đã đăng nhập dùng tên hồ sơ và phải chọn sao trước khi gửi. **Phim cùng thể loại** dùng hàng cuộn với mũi tên khi có thẻ khuất.
+- Trên desktop, mép phải thẻ **Lịch sử xem** thẳng hàng với nút **Đã xem xong**. Thanh tiến độ có thể dài tới 390 px. Nút **Xóa khỏi lịch sử** nằm ngoài thẻ.
+- FAQ cho phép mở nhiều câu cùng lúc và giữ trạng thái khi đổi ngôn ngữ. **Hướng dẫn sử dụng** có ảnh bìa và sáu mục theo tác vụ. **Điều khoản sử dụng** gồm bốn nhóm nội dung cho bản demo.
 
 ## Ghi chú còn mở
 
