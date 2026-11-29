@@ -1407,7 +1407,6 @@ function authPage(kind) {
       <p class="form-error" role="alert" hidden></p>
       <button class="button primary full" type="submit">${register ? bi("Tiếp tục", "Continue") : name} ${icon("arrow", 17)}</button>
     </form>
-    ${register ? "" : `<div class="auth-divider">${bi("hoặc", "or")}</div><button class="button secondary full" type="button" data-action="demo">${icon("user", 17)}${bi("Dùng tài khoản mẫu", "Use demo account")}</button>`}
     <p class="auth-alt">${register ? bi("Đã có tài khoản?", "Already have an account?") : bi("Chưa có tài khoản?", "New to Rạp Nhà?")} <a href="${register ? "#/dang-nhap" : "#/dang-ky"}">${register ? bi("Đăng nhập", "Sign in") : bi("Đăng ký", "Create an account")}</a></p>
   </div></section>`;
 }
@@ -1420,7 +1419,6 @@ function forgotPasswordPage() {
     <form id="recovery-form">
       ${field("email", "Email", { type: "email", value: recovery?.email ?? signInEmail, autocomplete: "email", placeholder: "ban@example.com" })}
       <button class="button primary full" type="submit">${bi("Lấy mã xác nhận", "Get verification code")}</button>
-      <p class="auth-alt">${bi("Muốn thử nhanh?", "Just trying it out?")} <button class="text-button" type="button" data-action="recovery-demo">${bi("Dùng email mẫu", "Use demo email")}</button></p>
     </form>
   </div></section>`;
 }
@@ -1465,7 +1463,6 @@ function otpPage(challenge, recovering) {
         </div>
         <input type="hidden" name="otp" id="otp" value="">
       </div>
-      <p class="demo-note">${bi("Mã OTP dùng thử:", "Demo verification code:")} <strong>${demoOtp}</strong></p>
       <p class="form-error" role="alert" hidden></p>
       <button class="button primary full" type="submit">${bi("Xác nhận", "Confirm")} ${icon("arrow", 17)}</button>
     </form>
@@ -1691,7 +1688,7 @@ async function submitRecovery(form) {
   if (!account) {
     showRecoveryResult({
       title: bi("Không tìm thấy tài khoản", "Account not found"),
-      message: bi(`Email này chưa được đăng ký trên trình duyệt này. Bạn có thể thử bằng ${demoEmail}.`, `This email is not registered in this browser. You can try ${demoEmail}.`),
+      message: bi("Email này chưa được đăng ký trên trình duyệt này. Hãy kiểm tra lại địa chỉ email.", "This email is not registered in this browser. Please check your email address."),
       input,
     });
   } else if (!reset) {
@@ -1732,11 +1729,11 @@ function submitOtp(form) {
     if (recovering) {
       showRecoveryResult({
         title: bi("Mã xác nhận chưa đúng", "Incorrect verification code"),
-        message: bi(`Hãy nhập mã OTP dùng thử ${demoOtp}.`, `Enter the demo verification code ${demoOtp}.`),
+        message: bi("Mã xác nhận không khớp. Vui lòng kiểm tra và nhập lại.", "The verification code does not match. Please check and try again."),
         input: boxes[0],
       });
     } else {
-      formError(form, bi(`Mã xác nhận chưa đúng. Hãy nhập mã OTP dùng thử ${demoOtp}.`, `Incorrect verification code. Enter the demo code ${demoOtp}.`));
+      formError(form, bi("Mã xác nhận chưa đúng. Vui lòng kiểm tra và nhập lại.", "Incorrect verification code. Please check and try again."));
       boxes[0]?.focus();
     }
     return;
@@ -2030,7 +2027,7 @@ function guidePage() {
 function faqPage() {
   const questions = [
     [bi("Tôi có thể xem thông tin phim khi chưa đăng nhập không?", "Can I browse films without an account?"), bi("Có. Bạn có thể tìm phim, xem trailer YouTube và dùng trình phát mô phỏng.", "Yes. You can search films, watch YouTube trailers, and use the demo player.")],
-    [bi("Tôi đăng ký và xác nhận tài khoản như thế nào?", "How do I register and verify my account?"), bi("Mở Đăng ký, điền thông tin tài khoản, đồng ý điều khoản rồi nhập mã OTP dùng thử hiển thị trên màn hình xác nhận. Bạn cũng có thể chọn Dùng tài khoản mẫu ở màn hình Đăng nhập.", "Open registration, fill in your account details, agree to the terms, and enter the demo OTP code displayed on the verification screen. You can also use the demo account from the sign-in screen.")],
+    [bi("Tôi đăng ký và xác nhận tài khoản như thế nào?", "How do I register and verify my account?"), bi("Mở Đăng ký, điền thông tin tài khoản, đồng ý điều khoản rồi nhập mã xác nhận 6 chữ số để hoàn tất.", "Open registration, fill in your account details, agree to the terms, and enter the 6-digit verification code to complete.")],
     [bi("Tôi tìm lại phim đang xem ở đâu?", "Where can I find a film I started?"), bi("Sau khi đăng nhập, mở Lịch sử xem từ menu avatar để mở lại phim hoặc tập và tiếp tục từ vị trí đã lưu.", "Open Watch history from the account menu to reopen a film or episode and resume from your saved position.")],
     [bi("Tôi sắp xếp danh sách theo dõi như thế nào?", "How do I sort my watchlist?"), bi("Mở Theo dõi từ menu avatar và chọn sắp xếp theo năm phát hành hoặc ngày bạn thêm phim.", "Open Watchlist from the account menu and sort by release year or the date you added a film.")],
     [bi("Tôi đổi ngôn ngữ giao diện ở đâu?", "How do I change the interface language?"), bi("Bấm trực tiếp công tắc VI | EN ở thanh đầu trang (cạnh nút tài khoản) hoặc đổi trong trang Cài đặt.", "Click the VI | EN switch directly in the top header (next to the account button) or change it on the Settings page.")],
@@ -2574,17 +2571,12 @@ document.addEventListener("click", event => {
     button.title = visible ? bi("Ẩn mật khẩu", "Hide password") : bi("Hiện mật khẩu", "Show password");
     button.setAttribute("aria-label", button.title);
   } else if (action === "forgot") signInEmail = main.querySelector("#field-email").value.trim();
-  else if (action === "recovery-demo") {
-    const email = main.querySelector("#field-email");
-    email.value = demoEmail;
-    email.focus();
-  } else if (action === "demo") finishSignIn(demoProfile());
   else if (action === "resend") {
     const challenge = route().page === "quen-mat-khau" ? recovery : draft;
     if (!challenge || button.disabled) return;
     challenge.resendAt = Date.now() + 30000;
     updateResend(challenge);
-    notify(bi(`Mã OTP dùng thử của bạn là ${demoOtp}.`, `Your demo verification code is ${demoOtp}.`));
+    notify(bi("Đã gửi lại mã xác nhận.", "Verification code resent."));
   } else if (action === "logout") {
     user = null;
     write("session", null);

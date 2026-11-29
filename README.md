@@ -67,8 +67,8 @@ Trên trang chủ, **Top 10 phim gần đây** xếp theo ngày phát hành tạ
 1. Nhập `hai phuong` hoặc `Furie` để tìm **Hai Phượng** theo tên tiếng Việt không dấu hoặc tên quốc tế. Thử lọc theo loại phim, thể loại, năm và quốc gia. Các điểm hiển thị lấy từ trang của nhà phát hành, khi có.
 2. Mở **Tết ở Làng Địa Ngục** và chọn một trong 12 tập. Bấm nút tua trên thanh điều khiển hoặc dùng phím **← / →** để tua lùi hoặc tới 10 giây. Mở **Cài đặt trình phát** để thử phụ đề, chất lượng và thuyết minh.
 3. Mở **Khi Cuộc Đời Cho Bạn Quả Quýt**, chọn Phần 4 rồi thử mở Tập 13. Nút **Trailer** mở video YouTube.
-4. Mở **Đăng nhập**, bấm **Dùng tài khoản mẫu** (hoặc nhập email `minhquan@example.com`, mật khẩu `rapnha123`) để xem danh sách theo dõi và lịch sử của **Minh Quân**. Có thể đăng ký tài khoản mới, đồng ý điều khoản và xác nhận bằng 6 ô mã OTP `123456`.
-5. Chọn **Đăng nhập → Quên mật khẩu? → Dùng email mẫu → Lấy mã xác nhận**. Dùng OTP `000000` để mở hộp thoại thất bại, rồi nhập `123456` và đặt mật khẩu mới để mở hộp thoại thành công. Mở đường dẫn `#/dang-tai` trên website để xem riêng màn hình Đang tải.
+4. Mở **Đăng nhập** và nhập thủ công tài khoản mẫu của **Minh Quân**: email `minhquan@example.com`, mật khẩu `rapnha123` để xem danh sách theo dõi và lịch sử. Có thể đăng ký tài khoản mới, đồng ý điều khoản và xác nhận bằng 6 ô mã OTP `123456`.
+5. Chọn **Đăng nhập → Quên mật khẩu?**, nhập email `minhquan@example.com` → **Lấy mã xác nhận**. Dùng OTP `000000` để mở hộp thoại thất bại, rồi nhập `123456` và đặt mật khẩu mới để mở hộp thoại thành công. Mở đường dẫn `#/dang-tai` trên website để xem riêng màn hình Đang tải.
 6. Bấm bất kỳ vị trí nào trên nút **VI | EN** ở đầu trang để chuyển sang ngôn ngữ còn lại. Bạn cũng có thể chọn ngôn ngữ trong **Cài đặt**. Sau khi đăng nhập, vào **Cài đặt → Đổi mật khẩu** (mật khẩu mặc định `rapnha123` nếu chưa đổi).
 
 ## Nguồn phim và hình ảnh
