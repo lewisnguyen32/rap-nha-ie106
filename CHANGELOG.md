@@ -129,4 +129,12 @@ Các câu hỏi trong FAQ mở và đóng độc lập, nên người dùng có 
 
 Mép phải thẻ phim ở **Lịch sử xem** thẳng hàng với nút **Đã xem xong** trên desktop. Thanh tiến độ dài hơn. Nút **Xóa khỏi lịch sử** nằm ngoài thẻ và hiện khi rê chuột qua hàng hoặc điều hướng bằng bàn phím.
 
+## Tinh gọn thông tin tập và nút xem
+
+Ở mốc 28, trang giới thiệu phim bộ bỏ khung vàng ghi **Tập x / y** và gom số tập, số phần vào dòng thông tin chính. Chẳng hạn, **Khi Cuộc Đời Cho Bạn Quả Quýt** hiển thị **16 tập** · 4 phần. Hai danh sách tập trên trang giới thiệu và trang xem đều in đậm tổng số tập ở đầu danh sách. Thẻ chỉ ghi số tập, từ **Tập 1** đến **Tập 16**, và bộ chọn phần vẫn dẫn đến đúng nhóm tập. Trên trang xem, danh sách ghi rõ **Đang chọn: Tập 13** khi mở tập 13.
+
+Nút **Xem ngay** mở phim hoặc tập đầu nếu chưa có tiến độ xem dở. Khi đã lưu tiến độ xem dở, nút đổi thành **Xem tiếp** và mở lại đúng vị trí. Với phim bộ, nút ghi thêm số tập và danh sách mở sẵn phần chứa tập đó. Tiến độ bằng 0 và tập đã xem xong đều dùng cách mở mặc định.
+
+Trên trang xem, góc khung phát chỉ ghi trạng thái mô phỏng và thanh điều khiển dành chỗ cho thời gian cùng các nút phát. Số tập đang mở nằm ngay dưới trình phát, ví dụ **Tập 13**. Tổng số tập nằm ở đầu danh sách bên dưới.
+
 Xem các luồng trình diễn trong [README](README.md), các lỗi đã xử lý trong [danh sách lỗi](BUGS.md) và các điểm còn mở trong [giới hạn bản demo](DEMO_LIMITATIONS.md).

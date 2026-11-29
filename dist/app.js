@@ -658,6 +658,8 @@ function catalogRecords(kind, demoRecords) {
 const follows = () => catalogRecords("follow", demoFollows);
 const watchHistory = () => catalogRecords("history", demoHistory);
 const watching = (film, episode) => watchHistory().find(item => item.id === film.id && item.episode === episode);
+const resumeEntry = film => watchHistory().find(({ id, progress }) =>
+  id === film.id && Number.isFinite(progress) && progress > 0 && progress < .98);
 const isFollowing = film => follows().some(item => item.id === film.id);
 const progressText = progress => `${Math.round(progress * 100)}%`;
 const external = 'target="_blank" rel="noopener noreferrer"';
@@ -671,7 +673,7 @@ function filmStats(film) {
   const entries = [
     [bi("Thể loại", "Genre"), film.genres.map(genreLabel).join(", ")],
     [bi("Quốc gia", "Country"), countryLabel(film.country)],
-    film.episodes ? [bi("Số tập", "Episodes"), episodeCount(film.episodeCount)] : [bi("Thời lượng", "Runtime"), minutesLabel(film.minutes)],
+    ...(film.episodes ? [] : [[bi("Thời lượng", "Runtime"), minutesLabel(film.minutes)]]),
     ...(film.director ? [[bi("Đạo diễn", "Director"), film.director]] : []),
     ...(film.cast ? [[bi("Diễn viên", "Cast"), film.cast]] : []),
   ];
@@ -906,24 +908,21 @@ function similarSection(film) {
 }
 
 function episodeList(film, current = null, selectedPart) {
-  const recent = !current ? watchHistory().find(item => item.id === film.id && Number.isFinite(item.progress) && item.progress < .98) : null;
-  const activeNumber = current ?? recent?.episode ?? 1;
+  const activeNumber = current ?? resumeEntry(film)?.episode ?? 1;
   const partIndex = selectedPart ?? Math.max(0, film.parts.findIndex(part => activeNumber >= part.first && activeNumber <= part.last));
   const { first, last } = film.parts[partIndex];
   const partLabel = index => bi(`Phần ${index + 1}`, `Part ${index + 1}`);
-  const summary = current
-    ? bi(`Đang chọn: ${episodeProgressLabel(current, film.episodeCount)}`, `Selected: ${episodeProgressLabel(current, film.episodeCount)}`)
-    : recent
-      ? bi(`Đang xem: ${episodeProgressLabel(recent.episode, film.episodeCount)}`, `In progress: ${episodeProgressLabel(recent.episode, film.episodeCount)}`)
-      : bi(`Tổng cộng ${film.episodeCount} tập · ${episodeProgressLabel(1, film.episodeCount)}`, `${film.episodeCount} episodes · ${episodeProgressLabel(1, film.episodeCount)}`);
+  const total = `<strong class="episode-total">${episodeCount(film.episodeCount)}</strong>`;
+  const summary = bi(`Tổng cộng ${total}`, `${total} total`);
+  const selected = current ? ` · ${bi("Đang chọn:", "Selected:")} ${episodeLabel(current)}` : "";
   return `<section class="episode-section" aria-labelledby="episode-title">
-    <div class="episode-head"><div><h2 id="episode-title">${bi("Danh sách tập", "Episodes")}</h2><p>${summary}</p></div>
+    <div class="episode-head"><div><h2 id="episode-title">${bi("Danh sách tập", "Episodes")}</h2><p>${summary}${selected}</p></div>
     ${film.parts.length > 1 ? `<select id="episode-part" aria-label="${bi("Chọn phần", "Choose part")}">${videoOptions(film.parts.map((_, index) => [index, partLabel(index)]), partIndex)}</select>` : `<span class="season-label">${partLabel(0)}</span>`}</div>
     <div class="episode-grid">${Array.from({ length: last - first + 1 }, (_, index) => {
       const number = first + index;
       const progress = watching(film, number)?.progress ?? 0;
       return `<a class="episode-card" href="${routeToPlayer(film, number)}" ${current === number ? 'aria-current="page"' : ""}>
-        <div class="episode-art"><img src="${episodeArt(film, number)}" alt="" loading="lazy"><span>${episodeProgressLabel(number, film.episodeCount)}</span>${icon("play", 23)}</div>
+        <div class="episode-art"><img src="${episodeArt(film, number)}" alt="" loading="lazy"><span>${episodeLabel(number)}</span>${icon("play", 23)}</div>
         <div class="episode-copy"><strong>${episodeTitle(film, number)}</strong>${episodeMinutes(film, number) ? `<small>${minutesLabel(episodeMinutes(film, number))}</small>` : ""}
           ${progress > 0 ? `<progress value="${progress}" max="1" aria-label="${bi("Tiến độ xem", "Watch progress")}"></progress>` : ""}</div>
       </a>`;
@@ -933,11 +932,16 @@ function episodeList(film, current = null, selectedPart) {
 
 function detailPage(film) {
   const saved = isFollowing(film);
-  const recent = watchHistory().find(item => item.id === film.id && Number.isFinite(item.progress) && item.progress < .98);
-  const currentEp = recent?.episode ?? 1;
+  const recent = resumeEntry(film);
+  const resumeEpisode = recent && film.episodes ? ` · ${episodeLabel(recent.episode)}` : "";
   const playLabel = recent
-    ? (film.episodes ? bi(`Xem tiếp · ${episodeProgressLabel(recent.episode, film.episodeCount)}`, `Resume · ${episodeProgressLabel(recent.episode, film.episodeCount)}`) : bi("Xem tiếp", "Resume"))
-    : film.episodes ? bi(`Xem ${episodeProgressLabel(1, film.episodeCount)}`, `Watch ${episodeProgressLabel(1, film.episodeCount)}`) : bi("Xem phim", "Watch film");
+    ? `${bi("Xem tiếp", "Resume")}${resumeEpisode}`
+    : bi("Xem ngay", "Watch now");
+  const parts = film.parts.length;
+  const lengthInfo = film.episodes
+    ? `<span><strong class="episode-total">${episodeCount(film.episodeCount)}</strong></span>
+       <span>${bi(`${parts} phần`, `${parts} ${parts === 1 ? "part" : "parts"}`)}</span>`
+    : `<span>${minutesLabel(film.minutes)}</span>`;
   const publisher = film.trailerPublisher ?? film.publisher;
   const formatLabel = film.episodes ? bi("Phim bộ trực tuyến", "Streaming series") : film.theatrical ? bi("Phim chiếu rạp", "Theatrical release") : bi("Phim lẻ trực tuyến", "Streaming film");
   return `<section class="film-detail" style="--art:url('${backdropOf(film)}');--art-focus:${film.focus ?? "center 40%"}">
@@ -946,13 +950,13 @@ function detailPage(film) {
         <div class="detail-main">
           <img class="detail-poster" src="${film.poster}" alt="Poster · ${film.title}" width="252" height="339">
           <div class="detail-copy">
-            <div class="detail-badges">
-              <span class="type-label">${typeOf(film)}</span>
-              ${film.episodes ? `<span class="episode-progress-badge">${episodeProgressLabel(currentEp, film.episodeCount)}</span>` : ""}
-            </div>
+            <div class="type-label">${typeOf(film)}</div>
             <h1>${film.title}</h1>
             ${film.original ? `<p class="original-title">${film.original}</p>` : ""}
-            <div class="film-meta">${film.score == null ? "" : `<span class="meta-score" title="${film.publisher}">${icon("star", 16)} ${scoreText(film.score)} / 10</span>`}<span>${film.year}</span><span>${film.episodes ? episodeCount(film.episodeCount) : minutesLabel(film.minutes)}</span></div>
+            <div class="film-meta">
+              ${film.score == null ? "" : `<span class="meta-score" title="${film.publisher}">${icon("star", 16)} ${scoreText(film.score)} / 10</span>`}
+              <span>${film.year}</span>${lengthInfo}
+            </div>
             <p class="detail-description">${film.description}</p>
             ${filmStats(film)}
             <div class="actions"><a class="button primary" href="${routeToPlayer(film, recent?.episode)}">${icon("play", 22)}${playLabel}</a>
@@ -1004,10 +1008,9 @@ function videoPlayer(film, episode) {
   const narrationOptions = [["off", bi("Tắt", "Off")], ["vi", "Tiếng Việt"]];
   const initialCaptions = read("playerCaptions", settings.defaultCaptions ?? "off");
   const initialQuality = read("playerQuality", settings.defaultQuality ?? "auto");
-  const episodeTag = film.episodes ? `${episodeProgressLabel(episode, film.episodeCount)} · ` : "";
   return `<div class="player" data-player="${episode}" role="group" aria-label="${bi("Trình phát mô phỏng", "Demo player")}">
     <img class="player-still" src="${playerArt(film, episode)}" width="1920" height="1080" alt="" draggable="false">
-    <span class="player-demo-label">${episodeTag}${bi("Mô phỏng bằng ảnh tĩnh", "Still-image demo")}<span data-player-mode></span></span>
+    <span class="player-demo-label">${bi("Mô phỏng bằng ảnh tĩnh", "Still-image demo")}<span data-player-mode></span></span>
     <button class="player-big-play" type="button" data-video="play" aria-label="${playLabel}">${icon("play", 42)}</button>
     <span class="player-captions" hidden></span>
     <div class="video-controls">
@@ -1018,7 +1021,6 @@ function videoPlayer(film, episode) {
           ${iconButton("volume", bi("Tắt tiếng", "Mute"), 'data-video="mute"')}
           <label class="volume-control"><span class="sr-only">${bi("Âm lượng", "Volume")}</span><input type="range" data-video="volume" min="0" max="1" step="0.05" value="1"></label>
           <span class="video-time" data-time></span>
-          ${film.episodes ? `<span class="video-episode-pill">${episodeProgressLabel(episode, film.episodeCount)}</span>` : ""}
         </div>
         <div>
           ${iconButton("jumpTen", bi("Tua lùi 10 giây", "Skip back 10 seconds"), 'data-video="rewind" aria-keyshortcuts="ArrowLeft"')}
@@ -1044,7 +1046,7 @@ function playerPage(film, current) {
     ${filmCrumb(film, true)}
     ${videoPlayer(film, current)}
     <div class="watch-heading">
-      <div><div class="type-label">${film.episodes ? episodeProgressLabel(current, film.episodeCount) : typeOf(film)}</div><h1>${film.title}</h1>
+      <div><div class="type-label">${film.episodes ? episodeLabel(current) : typeOf(film)}</div><h1>${film.title}</h1>
         <p>${film.episodes ? `${episodeTitle(film, current)} · ` : ""}${minutesLabel(episodeMinutes(film, current))}${film.id === "tears-of-steel" ? " · © Blender Foundation · CC BY 3.0" : ""}</p></div>
       <div class="actions">
         <button class="button secondary" type="button" data-action="trailer" data-film="${film.id}">${icon("trailer", 18)} Trailer</button>
@@ -1368,6 +1370,18 @@ function loadingPage(message = "") {
       <h1 id="loading-title" tabindex="-1">${bi("Đang tải", "Loading")}</h1>
       <p role="status">${escapeHtml(message || bi("Màn hình hiển thị khi Rạp Nhà đang xử lý yêu cầu tài khoản.", "This screen appears while Rạp Nhà processes an account request."))}</p>
       ${message ? "" : `<a class="button secondary" href="#/dang-nhap">${bi("Quay lại đăng nhập", "Back to sign in")}</a>`}
+    </div>
+  </section>`;
+}
+
+function notFoundPage() {
+  return `<section class="not-found-stage" aria-labelledby="not-found-title">
+    <div class="not-found-content">
+      <img class="not-found-logo" src="assets/logo.svg" alt="Rạp Nhà" width="239" height="68">
+      <span class="not-found-code" aria-hidden="true">404</span>
+      <h1 id="not-found-title">${bi("Không tìm thấy trang", "Page not found")}</h1>
+      <p>${bi("Liên kết có thể đã thay đổi.", "This link may have changed.")}</p>
+      <a class="button secondary" href="#/">${icon("back", 17)}${bi("Về trang chủ", "Go home")}</a>
     </div>
   </section>`;
 }
@@ -2276,7 +2290,7 @@ function render({ focus = false, scroll = true, animateLanguage = false } = {}) 
   else if (page === "huong-dan") main.innerHTML = guidePage();
   else if (page === "faq") main.innerHTML = faqPage();
   else if (page === "dieu-khoan") main.innerHTML = termsPage();
-  else main.innerHTML = `<div class="frame inner-page">${emptyState("movie", bi("Không tìm thấy trang", "Page not found"), bi("Liên kết có thể đã thay đổi.", "This link may have changed."), "#/", bi("Về trang chủ", "Go home"))}</div>`;
+  else main.innerHTML = notFoundPage();
 
   const shelves = main.querySelectorAll(".shelf");
   if (shelves.length) {

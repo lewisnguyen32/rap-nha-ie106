@@ -39,6 +39,14 @@ Lịch sử chỉnh sửa
 25. Tách nút **Xóa khỏi lịch sử** ra mép phải, bên ngoài thẻ phim, để giảm bấm nhầm khi chọn **Xem tiếp**. Trên desktop, nút xóa hiện khi rê chuột qua hàng hoặc điều hướng bằng bàn phím. Nút xóa và nút đăng nhập ở đầu trang hoặc trong phần bình luận chuyển sang nền đỏ đặc khi được trỏ hoặc chọn bằng bàn phím.
 26. Làm rõ nút **Xem tiếp** bằng nền đỏ trầm và viền sáng hơn. Sau khi mở rộng thẻ **Lịch sử xem**, dịch riêng nút sang phải cho cân với mép thẻ. Khi rê chuột, biểu tượng dịch nhẹ trong nút, viền hàng phim sáng lên và nút xóa hiện hoặc ẩn dần.
 
+#### Phần cập nhật sau:
+27. Thiết kế lại trang **404** theo phong cách của màn hình **Đang tải**. Logo Rạp Nhà và số lỗi cỡ lớn nằm giữa nền tối. Nút **Về trang chủ** đặt ngay dưới lời nhắc về liên kết.
+28. Tinh gọn thông tin tập trên trang giới thiệu và trang xem phim.
+    - Bỏ khung vàng **Tập 1 / 16**. Gộp số tập vào dòng thông tin dưới tên phim, in đậm tổng số tập và thêm số phần, ví dụ **16 tập** · 4 phần.
+    - **Xem ngay** mở phim hoặc tập đầu khi chưa có tiến độ xem dở. **Xem tiếp** chỉ hiện khi có tiến độ đã lưu và chưa xem xong. Với phim bộ, nút ghi rõ tập sẽ mở, ví dụ **Xem tiếp · Tập 13**.
+    - Danh sách tập trên cả trang giới thiệu và trang xem phim in đậm tổng số tập ở đầu danh sách. Các thẻ chỉ ghi **Tập 1**, **Tập 2**… Số tập nối tiếp qua các phần, còn trang xem ghi rõ tập đang chọn.
+    - Bỏ nhãn **Tập x / y** ở góc khung phát và cạnh đồng hồ thời gian. Ngay dưới khung phát, nhãn **Tập x** cho biết tập đang mở.
+
 Xem diễn giải từng mốc và cách kiểm tra trên bản web. [Lịch sử chi tiết](CHANGELOG.md) · [Danh sách lỗi đã xử lý](BUGS.md)
 
 ## Giới hạn bản demo
