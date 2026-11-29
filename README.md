@@ -2,7 +2,7 @@
 
 Rạp Nhà là frontend đồ án Thiết kế giao diện người dùng, dựa trên wireframe gồm 15 màn hình. Website dùng HTML, CSS và JavaScript thuần và có 23 phim và series có thật.
 
-Đọc [báo cáo Chương 3 về giao diện website](bao-cao/README.md).
+Đọc [báo cáo Chương 3 về giao diện website](bao-cao/).
 
 [![Đọc báo cáo audit giao diện desktop](docs/audit-desktop/audit-badge.svg)](docs/audit-desktop/README.md)
 
