@@ -1,510 +1,512 @@
 # Chương 4. Tương tác giao diện
 
-Chương này trình bày hệ thống tương tác giao diện của bản mẫu **Rạp Nhà** trên Figma (`RapNha_IE106`), đối chiếu đồng bộ với các luồng vận hành thực tế của giao diện web. Toàn bộ bản mẫu được tổ chức thành **7 cụm chức năng (`Cụm 1` – `Cụm 7`)** với **123 khung màn hình và lớp phủ**, **5 luồng trình diễn (`Flow 1` – `Flow 5`)**, **15 bộ Interactive Component Sets (`IC1` – `IC15`, 128 biến thể)** cùng 2 thành phần điều hướng toàn cục (`.site-header` 18 biến thể, `.site-footer` 4 biến thể), tạo nên tổng cộng **3.011 nút tương tác** và **3.189 liên kết/phản hồi** không phát sinh liên kết hỏng hay lỗi cuộn.
+Sau khi hoàn thiện giao diện các màn hình ở Chương 3, nhóm xây dựng hệ thống tương tác trên Figma để người dùng có thể bấm thử trực tiếp từng thao tác giống như đang sử dụng website thật. Từ việc mở trang chủ, tìm phim, xem trailer, dùng trình phát cho đến đăng nhập và quản lý danh sách cá nhân, mỗi hành động đều có phản hồi rõ ràng và nhịp chuyển cảnh thống nhất.
 
-## 4.1. Tổng quan Prototype và Hệ thống 5 Luồng người dùng
+Toàn bộ bản mẫu gồm 123 màn hình và hộp thoại được chia gọn thành bảy cụm chức năng, kết nối qua năm luồng trải nghiệm chính cùng mười lăm nhóm thành phần tái sử dụng. Cách tổ chức này giúp các trang có chung cách phản hồi khi bấm nút, rê chuột, cuộn danh sách hay hiện thông báo, đồng thời tránh trùng lặp và không có liên kết bị đứt quãng.
 
-Kiến trúc tương tác của Rạp Nhà được tổ chức thành **5 điểm khởi đầu luồng (`Flow Starting Points`)** khép kín, cho phép giảng viên và người kiểm thử trải nghiệm trọn vẹn hành trình từ vai trò khách vãng lai đến thành viên đã đăng nhập mà không bị trùng lặp luồng (Hình 4.1 và Hình 4.2):
+## 4.1. Tổng quan bản mẫu tương tác và năm luồng sử dụng chính
 
-- **Flow 1 · Khách (Guest)** (bắt đầu tại `01a-Home-Guest-Slide1`): Mô phỏng trải nghiệm truy cập chưa đăng nhập với nút viền **Đăng nhập** trên thanh đầu trang, duyệt banner 3 phim, cuộn 6 hàng phim, mở ô xem nhanh, lọc danh mục và cơ chế nhắc đăng nhập khi bấm **Theo dõi**.
-- **Flow 2 · Đăng nhập & OTP** (bắt đầu tại `05a-Login`): Tập trung toàn bộ quy trình xác thực tại Cụm 2 gồm đăng nhập, đăng ký, nhập mã OTP 6 ô tách biệt, khôi phục mật khẩu, kiểm tra lỗi biểu mẫu, hộp thoại phản hồi (`M3a`, `M3b`, `M4b`) và màn hình chờ xử lý `11-Loading`.
-- **Flow 3 · Thành viên (Auth)** (bắt đầu tại `01d-Home-Auth`): Trải nghiệm trang chủ sau khi đăng nhập thành công; góc phải đầu trang chuyển sang huy hiệu đại diện **MQ** kèm trình đơn mở rộng truy cập nhanh khu vực cá nhân hóa và chuyển ngữ song ngữ `VI | EN`.
-- **Flow 4 · Chi tiết & Xem phim** (bắt đầu tại `03b-Detail-Movie-Auth`): Kết nối toàn bộ trang giới thiệu phim lẻ/phim bộ (`03a`–`03j`), hộp thoại trailer (`M1`/`M1b`), nút **Theo dõi** (`IC11`), khu vực chấm sao – đánh giá (`IC4`, `IC8`) và trình phát mô phỏng (`04a`–`04n`, `IC10`, `IC12`, toàn màn hình).
-- **Flow 5 · Quản lý Tài khoản** (bắt đầu tại `12a-Profile-View`): Bao phủ khu vực hậu đăng nhập gồm **Trang cá nhân**, **Lịch sử xem** (`IC13`), **Theo dõi** (`IC15`, `IC1`), **Cài đặt** (`IC3`, `IC8`, chuyển ngữ hai chiều `15 ↔ 21c → 15-SwitchedVI`) và hệ thống 11 thông báo nổi (`H4a`–`H4k`).
+Trên giao diện trình chiếu của Figma, nhóm sắp xếp năm luồng khởi đầu tương ứng với từng giai đoạn sử dụng website. Người xem có thể chọn trực tiếp bất kỳ luồng nào ở thanh bên trái để kiểm tra riêng từng kịch bản mà không phải đi lại từ đầu (Hình 4.1 và Hình 4.2).
 
-![Danh sách 5 Flow Starting Points trên thanh điều hướng Prototype và màn hình khởi đầu Flow 1 · Khách (01a-Home-Guest-Slide1)](anh/01-tong-quan-5-luong.png)
+- **Luồng Khách:** Bắt đầu từ trang chủ ở trạng thái chưa đăng nhập. Người dùng có thể lướt banner, cuộn các hàng phim, xem nhanh thông tin, lọc danh mục, mở trang chi tiết và nhận hộp thoại nhắc đăng nhập khi bấm **Theo dõi**.
+- **Luồng Đăng nhập và xác nhận OTP:** Bắt đầu từ trang **Đăng nhập**, nối liền các bước đăng ký tài khoản, nhập mã xác nhận sáu chữ số, kiểm tra lỗi nhập liệu, khôi phục mật khẩu và màn hình **Đang tải** trước khi vào tài khoản.
+- **Luồng Thành viên:** Bắt đầu từ trang chủ sau khi đã đăng nhập với tài khoản mẫu Minh Quân. Nút **Đăng nhập** ở góc phải được thay bằng biểu tượng đại diện **MQ** để mở nhanh các trang cá nhân hóa.
+- **Luồng Chi tiết và Xem phim:** Bắt đầu từ trang giới thiệu phim của thành viên, thể hiện đầy đủ thao tác mở trình phát, xem trailer, theo dõi phim, chọn sao gửi bình luận, đổi phần phim bộ và điều khiển trình phát.
+- **Luồng Quản lý Tài khoản:** Bắt đầu từ **Trang cá nhân**, liên kết qua lại giữa **Lịch sử xem**, **Theo dõi**, **Cài đặt** và các thanh thông báo ngắn sau mỗi thao tác.
 
-*Hình 4.1. Danh sách 5 Flow Starting Points trên thanh điều hướng Prototype và màn hình khởi đầu Flow 1 · Khách (01a-Home-Guest-Slide1).*
+![Danh sách năm luồng tương tác chính trên Figma và màn hình khởi đầu của luồng Khách](anh/01-tong-quan-5-luong.png)
 
-![Bốn điểm khởi đầu luồng còn lại trong hệ thống Prototype: Flow 2 (05a-Login), Flow 3 (01d-Home-Auth), Flow 4 (03b-Detail-Movie-Auth) và Flow 5 (12a-Profile-View)](anh/02-bon-luong-chinh-flow2-den-flow5.png)
+*Hình 4.1. Danh sách năm luồng tương tác chính trên Figma và màn hình khởi đầu của luồng Khách.*
 
-*Hình 4.2. Bốn điểm khởi đầu luồng còn lại trong hệ thống Prototype: Flow 2 (05a-Login), Flow 3 (01d-Home-Auth), Flow 4 (03b-Detail-Movie-Auth) và Flow 5 (12a-Profile-View).*
+![Màn hình khởi đầu của bốn luồng còn lại: Đăng nhập, Thành viên, Chi tiết phim và Quản lý Tài khoản](anh/02-bon-luong-chinh-flow2-den-flow5.png)
 
-Để đảm bảo nhịp phản hồi nhất quán và tự nhiên như ứng dụng web thực tế, toàn bộ prototype áp dụng bộ quy chuẩn chuyển cảnh chung được tổng hợp trong Bảng 4.1.
+*Hình 4.2. Màn hình khởi đầu của bốn luồng còn lại: Đăng nhập, Thành viên, Chi tiết phim và Quản lý Tài khoản.*
 
-*Bảng 4.1. Quy chuẩn hiệu ứng chuyển cảnh dùng chung trên toàn bộ Prototype Rạp Nhà.*
+Nhằm tạo cảm giác chuyển động tự nhiên và không làm gián đoạn việc đọc nội dung, nhóm thống nhất bốn mức hiệu ứng cơ bản dùng xuyên suốt toàn bộ bản mẫu như tóm tắt ở Bảng 4.1.
 
-| Loại hiệu ứng | Thời lượng chuẩn | Đường cong (Easing) | Ngữ cảnh áp dụng tiêu biểu |
+*Bảng 4.1. Quy ước hiệu ứng chuyển cảnh dùng chung trên bản mẫu Rạp Nhà.*
+
+| Kiểu hiệu ứng | Thời lượng | Mục đích sử dụng chính |
+| --- | --- | --- |
+| Mờ dần nhẹ | 0,12 – 0,22 giây | Chuyển giữa các trang, đóng mở menu thả xuống, bật hộp thoại và ô xem nhanh. |
+| Chuyển động mượt | 0,16 – 0,28 giây | Đổi ảnh banner, gạt công tắc, chuyển ngôn ngữ, mở câu hỏi thường gặp, dồn thẻ khi xóa và phóng toàn màn hình. |
+| Cuộn mượt | 0,36 – 0,40 giây | Trượt ngang từng hàng phim khi bấm mũi tên và đưa trang về đầu khi bấm nút **Lên đầu trang**. |
+| Tự chuyển sau độ trễ | 0,50 – 2,20 giây | Mô phỏng gõ tìm kiếm (0,5 giây), điền ô nhập (0,55 giây), ẩn dấu tua ±10 giây (0,7 giây), rời màn hình chờ (0,7 giây) và tự tắt thông báo ngắn (2,2 giây). |
+
+## 4.2. Tương tác thanh đầu trang và chuyển đổi ngôn ngữ
+
+Thanh đầu trang luôn bám cố định ở mép trên màn hình khi người dùng cuộn xuống, giúp việc chuyển mục hoặc tìm phim khác luôn nằm trong tầm tay. Logo **Rạp Nhà** và mục **Trang chủ** đưa người dùng quay về đầu trang chủ; mục đang mở được đánh dấu bằng một gạch đỏ mảnh bên dưới. Riêng ở các trang đăng nhập hoặc khu vực tài khoản, vạch đỏ này tự ẩn để người dùng không nhầm lẫn với các trang duyệt phim.
+
+Bên cạnh sự thay đổi giữa nút **Đăng nhập** (khi là khách) và biểu tượng **MQ** (khi là thành viên), thanh đầu trang hỗ trợ bốn nhóm tương tác dùng chung trên toàn bộ website (Hình 4.3, Hình 4.4 và Hình 4.5):
+
+- **Mở danh sách Thể loại:** Khi người dùng bấm vào mục **Thể loại** hoặc giữ chuột lên đó khoảng 0,2 giây, mũi tên nhỏ bên cạnh xoay ngược lên trên và đổi sang sắc đỏ hồng, đồng thời danh sách mười hai thể loại xổ xuống ngay bên dưới. Bấm vào một thể loại sẽ mở trang danh mục tương ứng; rời chuột ra vùng trống hoặc bấm ra ngoài thì danh sách tự thu lại gọn gàng.
+- **Tìm kiếm nhanh kèm danh sách gợi ý:** Khi bấm vào ô **Tìm tên phim...**, viền ô sáng lên để báo đang nhập liệu; sau nửa giây, danh sách gợi ý hiện ngay bên dưới với poster nhỏ, tên phim, năm phát hành và vạch đỏ bên trái dòng đang chọn. Người dùng bấm vào dòng phim để vào thẳng trang giới thiệu, hoặc chọn **Xem tất cả kết quả** để mở danh sách đầy đủ.
+- **Mở menu tài khoản từ biểu tượng đại diện:** Sau khi đăng nhập, bấm vào biểu tượng **MQ** sẽ xoay mũi tên hướng lên và mở menu gọn gồm tên, email cùng bốn lối vào **Trang cá nhân**, **Lịch sử xem**, **Theo dõi**, **Cài đặt**. Dòng **Đăng xuất** ở cuối có sắc đỏ trầm nổi bật khi rê chuột để tách biệt với các mục mở trang, giúp người dùng trở về trạng thái khách.
+- **Chuyển đổi ngôn ngữ hai chiều Tiếng Việt và Tiếng Anh:** Bấm vào nút **VI | EN**, phần nền đỏ trượt mượt sang ngôn ngữ còn lại trong khoảng 0,18 giây và toàn bộ nhãn trên trang đổi theo. Một thông báo ngắn hiện cố định ở góc dưới bên phải (*"Switched to English."* hoặc *"Đã chuyển sang Tiếng Việt."*) rồi tự tắt sau 2,2 giây. Nhóm tách riêng trạng thái sau khi đổi ngôn ngữ về tiếng Việt để khi mở trang bình thường sẽ không bị hiện nhầm thông báo.
+
+![Thanh đầu trang khi mở danh sách mười hai Thể loại (trên) và khi hiện gợi ý tìm kiếm nhanh (dưới)](anh/03-dau-trang-the-loai-va-tim-kiem.png)
+
+*Hình 4.3. Thanh đầu trang khi mở danh sách mười hai Thể loại (trên) và khi hiện gợi ý tìm kiếm nhanh (dưới).*
+
+![Ba bảng thả xuống trên thanh đầu trang: danh sách Thể loại (trái), gợi ý tìm kiếm (giữa) và menu tài khoản (phải)](anh/04-ba-lop-phu-dau-trang-o1-o2-o3.png)
+
+*Hình 4.4. Ba bảng thả xuống trên thanh đầu trang: danh sách Thể loại (trái), gợi ý tìm kiếm (giữa) và menu tài khoản (phải).*
+
+![Nút chuyển ngôn ngữ VI | EN hai chiều (trái) và thanh thông báo tự ẩn sau khi đổi ngôn ngữ (phải)](anh/05-chuyen-ngu-ic5-va-ic9.png)
+
+*Hình 4.5. Nút chuyển ngôn ngữ VI | EN hai chiều (trái) và thanh thông báo tự ẩn sau khi đổi ngôn ngữ (phải).*
+
+## 4.3. Tương tác luồng xác thực tài khoản
+
+Toàn bộ thao tác đăng nhập, đăng ký, xác nhận mã OTP và lấy lại mật khẩu được gom thành một cụm liền mạch gồm mười bốn màn hình và hộp thoại (Hình 4.6). Mỗi bước giữ bố cục một cột đặt giữa màn hình tối để người dùng tập trung điền thông tin từ trên xuống dưới, đồng thời luôn có lối quay về trang chủ hoặc chuyển qua lại giữa đăng nhập và đăng ký.
+
+![Tổng quan luồng xác thực tài khoản gồm đăng nhập, đăng ký, nhập mã OTP, báo lỗi, khôi phục mật khẩu và các hộp thoại phản hồi](anh/06-tong-quan-cum-2-xac-thuc.png)
+
+*Hình 4.6. Tổng quan luồng xác thực tài khoản gồm đăng nhập, đăng ký, nhập mã OTP, báo lỗi, khôi phục mật khẩu và các hộp thoại phản hồi.*
+
+### 4.3.1. Nhập liệu trên biểu mẫu, đăng nhập và đăng ký
+
+Để người dùng thử được cảm giác nhập liệu trực tiếp trên Figma, các ô **Email**, **Mật khẩu** và sáu ô mã **OTP** được thiết kế chuyển trạng thái ngay khi bấm vào: ô đổi viền sáng mô phỏng đang gõ rồi tự điền dữ liệu mẫu sau khoảng 0,55 giây (Hình 4.7). Riêng ô mật khẩu có thêm biểu tượng con mắt cho phép bấm để ẩn hoặc hiện ký tự trước khi gửi.
+
+![Các trạng thái nhập liệu mô phỏng trên ô Email, Mật khẩu (kèm nút ẩn hiện) và sáu ô nhập mã OTP](anh/07-bo-o-nhap-lieu-ic6.png)
+
+*Hình 4.7. Các trạng thái nhập liệu mô phỏng trên ô Email, Mật khẩu (kèm nút ẩn hiện) và sáu ô nhập mã OTP.*
+
+Ở trang **Đăng nhập** (Hình 4.8), sau khi điền thông tin và bấm **Đăng nhập**, luồng đi qua màn hình **Đang tải** rồi vào trang chủ thành viên. Nếu thông tin chưa đúng, lời báo lỗi màu đỏ hiện ngay bên dưới biểu mẫu để người dùng sửa lại mà không bị đẩy sang trang khác. Tương tự, trang **Đăng ký** thu thập tên hiển thị, email, mật khẩu và yêu cầu đánh dấu đồng ý **Điều khoản sử dụng**; khi người dùng bỏ quên ô xác nhận điều khoản hoặc nhập lại mật khẩu chưa khớp, thông báo đỏ hiện ngay tại chỗ để sửa trước khi sang bước tiếp theo (Hình 4.9).
+
+![Trang Đăng nhập với liên kết Về trang chủ, ô nhập liệu và các lối sang Quên mật khẩu, Đăng ký](anh/08-man-hinh-dang-nhap-05a.png)
+
+*Hình 4.8. Trang Đăng nhập với liên kết Về trang chủ, ô nhập liệu và các lối sang Quên mật khẩu, Đăng ký.*
+
+![Trang Đăng ký tài khoản (trái) và trạng thái báo lỗi tại chỗ khi chưa đồng ý Điều khoản sử dụng (phải)](anh/09-dang-ky-06a-va-loi-dieu-khoan-06b.png)
+
+*Hình 4.9. Trang Đăng ký tài khoản (trái) và trạng thái báo lỗi tại chỗ khi chưa đồng ý Điều khoản sử dụng (phải).*
+
+### 4.3.2. Xác nhận mã OTP, khôi phục mật khẩu và màn hình chờ
+
+Khi biểu mẫu đăng ký hợp lệ và người dùng bấm **Tiếp tục**, màn hình **Xác nhận mã OTP** mở ra với email vừa nhập, sáu ô tách biệt cho từng chữ số và đồng hồ đếm ngược thời gian gửi lại mã (Hình 4.10). Khi bấm **Gửi lại mã**, một thanh thông báo ngắn (*"Đã gửi lại mã xác nhận."*) hiện lên rồi tự đóng sau 2,2 giây. Nếu nhập sai mã, màn hình báo lỗi và hộp thoại **Mã xác nhận chưa đúng** xuất hiện với nút **Thử lại** để người dùng quay lại nhập tiếp (Hình 4.11).
+
+![Trang xác nhận mã OTP sáu ô trong luồng đăng ký kèm đồng hồ đếm ngược gửi lại mã](anh/10-xac-nhan-otp-dang-ky-07a.png)
+
+*Hình 4.10. Trang xác nhận mã OTP sáu ô trong luồng đăng ký kèm đồng hồ đếm ngược gửi lại mã.*
+
+![Thông báo ngắn khi gửi lại mã xác nhận (trái) và hộp thoại báo lỗi khi nhập sai mã OTP (phải)](anh/11-toast-otp-h4k-va-loi-m3b.png)
+
+*Hình 4.11. Thông báo ngắn khi gửi lại mã xác nhận (trái) và hộp thoại báo lỗi khi nhập sai mã OTP (phải).*
+
+Trong trường hợp quên mật khẩu, người dùng đi lần lượt qua ba bước gọn gàng: nhập email tài khoản, nhập mã sáu số xác nhận (có nút **Đổi email** nếu cần sửa lại địa chỉ) và đặt mật khẩu mới (Hình 4.12). Nếu email chưa được đăng ký, hộp thoại **Không tìm thấy tài khoản** sẽ hướng dẫn kiểm tra lại; khi lưu mật khẩu mới thành công, hộp thoại xác nhận xuất hiện với nút **Về đăng nhập** đưa người dùng trở lại biểu mẫu đăng nhập (Hình 4.13).
+
+![Ba bước khôi phục tài khoản: nhập email (trái), xác nhận mã OTP kèm lối đổi email (giữa) và đặt mật khẩu mới (phải)](anh/12-luong-khoi-phuc-mat-khau-08a-09-10a.png)
+
+*Hình 4.12. Ba bước khôi phục tài khoản: nhập email (trái), xác nhận mã OTP kèm lối đổi email (giữa) và đặt mật khẩu mới (phải).*
+
+![Hộp thoại báo không tìm thấy tài khoản (trái) và hộp thoại xác nhận đặt lại mật khẩu thành công (phải)](anh/13-hop-thoai-m3a-va-m4b.png)
+
+*Hình 4.13. Hộp thoại báo không tìm thấy tài khoản (trái) và hộp thoại xác nhận đặt lại mật khẩu thành công (phải).*
+
+Cuối quy trình đăng nhập hoặc xác nhận đăng ký, màn hình **Đang tải** hiện biểu tượng rút gọn của Rạp Nhà trong vòng xoay màu đỏ khoảng 0,7 giây rồi tự chuyển vào trang chủ thành viên (Hình 4.14). Nút **Quay lại đăng nhập** ở bên dưới giúp người dùng chủ động thoát khỏi màn hình chờ khi cần. Các tương tác chính của phần đầu trang và xác thực được tóm tắt tại Bảng 4.2.
+
+![Màn hình chờ Đang tải tự chuyển vào tài khoản sau 0,7 giây, kèm nút Quay lại đăng nhập](anh/14-man-hinh-cho-11-loading.png)
+
+*Hình 4.14. Màn hình chờ Đang tải tự chuyển vào tài khoản sau 0,7 giây, kèm nút Quay lại đăng nhập.*
+
+*Bảng 4.2. Tóm tắt các tương tác chính của thanh đầu trang và luồng xác thực.*
+
+| Khu vực | Thao tác của người dùng | Phản hồi của giao diện |
+| --- | --- | --- |
+| Menu Thể loại | Bấm nút hoặc giữ chuột 0,2 giây; rời chuột hoặc bấm ra ngoài | Mũi tên xoay lên màu đỏ hồng, mở danh sách 12 thể loại; tự đóng sau 0,12 giây khi rời chuột. |
+| Ô tìm kiếm | Bấm ô nhập; chọn dòng gợi ý hoặc Xem tất cả kết quả | Chuyển trạng thái gõ (0,16 giây), hiện gợi ý sau 0,5 giây; bấm mở trang phim hoặc danh sách kết quả. |
+| Menu tài khoản | Bấm biểu tượng MQ; chọn mục hoặc Đăng xuất | Mở bốn lối vào khu vực cá nhân; bấm Đăng xuất trở về trạng thái khách. |
+| Đổi ngôn ngữ | Bấm nút VI \| EN | Trượt mượt sang ngôn ngữ còn lại (0,18 giây), hiện thông báo xác nhận và tự tắt sau 2,2 giây. |
+| Ô nhập biểu mẫu | Bấm vào ô Email, Mật khẩu hoặc OTP; bấm biểu tượng mắt | Mô phỏng điền dữ liệu sau 0,55 giây; bật hoặc tắt hiển thị mật khẩu. |
+| Xác nhận và chờ | Bấm Gửi lại mã, nhập sai mã, đặt lại mật khẩu hoặc hoàn tất đăng nhập | Hiện thông báo ngắn tự tắt sau 2,2 giây, hộp thoại Thử lại / Về đăng nhập; màn hình Đang tải tự chuyển sau 0,7 giây. |
+
+## 4.4. Tương tác trên trang chủ
+
+### 4.4.1. Chuyển phim trên banner nổi bật
+
+Ở đầu trang chủ, banner phim nổi bật luân phiên giới thiệu ba tựa phim là **Tết ở Làng Địa Ngục**, **Hai Phượng** và **Thám Tử Kiên: Kỳ Án Không Đầu** trên cả hai phiên bản dành cho khách và thành viên (Hình 4.15). Người dùng có thể chủ động chuyển qua lại giữa ba phim bằng hai nút mũi tên ở góc phải hoặc ba dấu chấm chỉ báo ở góc trái bên dưới.
+
+Mỗi khi bấm nút mũi tên, banner chuyển mượt sang phim kế tiếp trong khoảng 0,28 giây (và 0,25 giây khi bấm trực tiếp vào dấu chấm chọn, Hình 4.16). Vị trí hai nút **Chi tiết** và **Xem trailer** được giữ cố định giữa cả ba phim để tay chuột không phải dịch chuyển. Bấm **Chi tiết** sẽ mở thẳng trang giới thiệu của đúng bộ phim đang hiện, còn bấm **Xem trailer** mở hộp thoại xem trước ngay trên nền trang chủ.
+
+![Ba trạng thái luân phiên trên banner trang chủ (Tết ở Làng Địa Ngục, Hai Phượng và Thám Tử Kiên) với cụm nút giữ nguyên vị trí](anh/15-ba-slide-banner-trang-chu.png)
+
+*Hình 4.15. Ba trạng thái luân phiên trên banner trang chủ (Tết ở Làng Địa Ngục, Hai Phượng và Thám Tử Kiên) với cụm nút giữ nguyên vị trí.*
+
+![Liên kết tương tác trên banner trang chủ (trên) và thiết lập chuyển động mượt 0,28 giây khi bấm mũi tên đổi phim (dưới)](anh/16-banner-day-noi-va-smart-animate-280ms.png)
+
+*Hình 4.16. Liên kết tương tác trên banner trang chủ (trên) và thiết lập chuyển động mượt 0,28 giây khi bấm mũi tên đổi phim (dưới).*
+
+### 4.4.2. Cuộn ngang sáu hàng phim và mở danh mục đầy đủ
+
+Bên dưới banner là sáu hàng phim theo từng chủ đề gồm **Top 10 phim gần đây**, **Phim chiếu rạp**, **Phim Việt Nam**, **Phim Hàn Quốc**, **Rạp Nhà tuyển chọn** và **Điểm cao từ nhà phát hành**. Toàn bộ trang cho phép cuộn dọc tự nhiên, trong khi mỗi hàng poster được thiết lập cuộn ngang độc lập ngay trong khung của hàng đó (Hình 4.17).
+
+Người dùng có thể kéo ngang trực tiếp trên dải poster hoặc bấm hai mũi tên tròn ở hai mép để hàng phim trượt mượt trong khoảng 0,36 giây. Ở góc trên bên phải mỗi tiêu đề hàng, liên kết **Xem tất cả** chuyển sang trang danh mục tương ứng bằng hiệu ứng mờ dần nhẹ trong 0,22 giây (Hình 4.18), giúp duyệt nhiều phim cùng lúc và dùng thêm bộ lọc.
+
+![Thiết lập cuộn ngang độc lập trên dải poster của từng hàng phim trang chủ](anh/17-cuon-ngang-hang-phim-film-strip.png)
+
+*Hình 4.17. Thiết lập cuộn ngang độc lập trên dải poster của từng hàng phim trang chủ.*
+
+![Liên kết Xem tất cả chuyển sang danh mục Top 10 phim gần đây bằng hiệu ứng mờ dần 0,22 giây](anh/18-lien-ket-xem-tat-ca-220ms.png)
+
+*Hình 4.18. Liên kết Xem tất cả chuyển sang danh mục Top 10 phim gần đây bằng hiệu ứng mờ dần 0,22 giây.*
+
+### 4.4.3. Ô xem nhanh phim và nút Lên đầu trang
+
+Khi người dùng giữ chuột trên một thẻ phim khoảng 0,25 giây, một ô xem nhanh tự mở ngay cạnh poster bằng hiệu ứng mờ dần nhẹ (0,15 giây) mà không cản trở việc cuộn trang (Hình 4.19). Ô này hiển thị tên phim, năm phát hành, thời lượng hoặc số tập, điểm đánh giá, tóm tắt ngắn và thể loại để người xem cân nhắc nhanh trước khi mở trang chi tiết. Khi rời chuột khỏi thẻ (sau khoảng 0,12 giây), ô xem nhanh tự thu gọn; bấm trực tiếp lên thẻ hoặc lên khung xem nhanh sẽ mở ngay trang giới thiệu phim (Hình 4.20).
+
+![Bốn trạng thái chuyển đổi tại chỗ của thẻ phim giữa mặc định và mở ô xem nhanh cho khách và thành viên](anh/19-o-xem-nhanh-ic14.png)
+
+*Hình 4.19. Bốn trạng thái chuyển đổi tại chỗ của thẻ phim giữa mặc định và mở ô xem nhanh cho khách và thành viên.*
+
+![Khung ô xem nhanh dạng lớp phủ tự đóng khi rời chuột (0,22 giây) và mở trang giới thiệu phim khi bấm vào](anh/20-lop-phu-xem-nhanh-h1.png)
+
+*Hình 4.20. Khung ô xem nhanh dạng lớp phủ tự đóng khi rời chuột (0,22 giây) và mở trang giới thiệu phim khi bấm vào.*
+
+Do trang chủ và các trang danh mục kéo dài theo chiều dọc, nhóm bố trí thêm nút tròn **Lên đầu trang** neo cố định ở góc dưới bên phải (Hình 4.21). Dù đang ở cuối trang, người dùng chỉ cần bấm một lần vào nút này để màn hình cuộn mượt về lại đầu trang trong khoảng 0,4 giây, tiện mở lại ô tìm kiếm hay thanh điều hướng.
+
+![Nút Lên đầu trang neo cố định ở góc dưới bên phải và thiết lập cuộn mượt về đầu trang trong 0,4 giây](anh/21-nut-len-dau-trang-h3-400ms.png)
+
+*Hình 4.21. Nút Lên đầu trang neo cố định ở góc dưới bên phải và thiết lập cuộn mượt về đầu trang trong 0,4 giây.*
+
+## 4.5. Tương tác trên trang khám phá và bộ lọc
+
+### 4.5.1. Đóng mở và chọn tiêu chí trên thanh bộ lọc
+
+Từ các mục **Phim lẻ**, **Phim bộ**, **Thể loại** ở đầu trang hoặc nút **Xem tất cả** trên trang chủ, người dùng được đưa đến trang **Khám phá**. Thanh bộ lọc ngang gồm sáu ô chọn quen thuộc: **Loại phim**, **Thể loại**, **Năm phát hành**, **Quốc gia**, **Điểm đánh giá** và **Sắp xếp**. Cả sáu ô đều thống nhất kiểu danh sách thả xuống nền tối giống trình duyệt thực tế, có viền hồng nổi bật khi mở và nền xám sáng đánh dấu lựa chọn hiện hành (Hình 4.22).
+
+Khi bấm vào một ô lọc, danh sách lựa chọn mở xuống nhẹ nhàng trong 0,12 giây (Hình 4.23). Nếu người dùng bấm ra vùng trống bên ngoài, danh sách tự đóng lại. Ngay khi bấm chọn một tiêu chí cụ thể, lưới phim cập nhật tức thì sang trạng thái đã lọc (0,2 giây) mà không cần thêm thao tác bấm nút áp dụng.
+
+![Hệ thống sáu bộ lọc đóng mở của trang Khám phá cho cả trạng thái khách và thành viên](anh/22-bo-loc-da-dieu-kien-ic7-24-bien-the.png)
+
+*Hình 4.22. Hệ thống sáu bộ lọc đóng mở của trang Khám phá cho cả trạng thái khách và thành viên.*
+
+![Thiết lập mở danh sách tùy chọn khi bấm vào ô Sắp xếp bằng hiệu ứng mờ dần 0,12 giây](anh/23-tuong-tac-mo-bo-loc-ic7-120ms.png)
+
+*Hình 4.23. Thiết lập mở danh sách tùy chọn khi bấm vào ô Sắp xếp bằng hiệu ứng mờ dần 0,12 giây.*
+
+### 4.5.2. Khóa phạm vi quốc gia, gỡ thẻ lọc và trạng thái không có kết quả
+
+Để người dùng luôn biết mình đang duyệt phạm vi phim nào và dễ dàng mở rộng lại danh sách, trang Khám phá xử lý rõ ba tình huống phổ biến:
+
+- **Giữ cố định quốc gia trên danh mục Phim Việt Nam:** Khi mở từ hàng **Phim Việt Nam**, ô thứ tư hiện nhãn **Quốc gia · Cố định** với giá trị **Việt Nam** và không cho đổi sang nước khác (Hình 4.24). Nhờ đó người dùng có thể lọc thêm theo phim lẻ, thể loại hay năm phát hành mà không lo thoát khỏi nhóm phim Việt.
+- **Gỡ từng thẻ điều kiện hoặc xóa tất cả bộ lọc:** Khi bật nhiều tiêu chí cùng lúc, từng điều kiện hiện thành một thẻ nhỏ có dấu **×** ngay dưới thanh lọc, đi kèm nút **Xóa tất cả bộ lọc** bên phải (Hình 4.25). Bấm dấu **×** trên một thẻ hoặc bấm nút xóa tất cả sẽ gỡ điều kiện và đưa lưới phim về danh sách đầy đủ trong 0,2 giây.
+- **Hướng dẫn khi không tìm thấy phim:** Nếu từ khóa hoặc tổ hợp lọc không trả về kết quả nào, trang vẫn giữ đường dẫn **Trang chủ > Khám phá**, hiển thị thông báo **Chưa tìm thấy phim** cùng lời gợi ý giảm bộ lọc và nút **Khám phá tất cả phim** (Hình 4.26). Bấm nút này sẽ đưa người dùng về lại toàn bộ danh mục để tránh rơi vào ngõ cụt.
+
+![Ô Quốc gia được giữ cố định ở lựa chọn Việt Nam khi mở danh mục Phim Việt Nam](anh/24-quoc-gia-co-dinh-02c-vietnam.png)
+
+*Hình 4.24. Ô Quốc gia được giữ cố định ở lựa chọn Việt Nam khi mở danh mục Phim Việt Nam.*
+
+![Tương tác gỡ thẻ lọc Thể loại: Hành động trên bản khách (trên) và giao diện danh mục đã lọc của thành viên (dưới)](anh/25-the-loc-chips-02b-va-02k.png)
+
+*Hình 4.25. Tương tác gỡ thẻ lọc Thể loại: Hành động trên bản khách (trên) và giao diện danh mục đã lọc của thành viên (dưới).*
+
+![Trang danh sách trống kèm đường dẫn Trang chủ (trái) và thiết lập nút Khám phá tất cả phim quay về danh mục đầy đủ (phải)](anh/26-danh-sach-trong-02e-va-thong-so.png)
+
+*Hình 4.26. Trang danh sách trống kèm đường dẫn Trang chủ (trái) và thiết lập nút Khám phá tất cả phim quay về danh mục đầy đủ (phải).*
+
+*Bảng 4.3. Tóm tắt các tương tác chính trên trang chủ và trang khám phá.*
+
+| Khu vực | Thao tác của người dùng | Phản hồi của giao diện |
+| --- | --- | --- |
+| Banner nổi bật | Bấm mũi tên trái/phải, ba dấu chấm, Chi tiết hoặc Xem trailer | Chuyển mượt giữa ba phim (0,25 – 0,28 giây), giữ cố định nút; mở trang chi tiết hoặc hộp thoại trailer. |
+| Sáu hàng phim | Kéo ngang, bấm mũi tên hai mép hoặc bấm Xem tất cả | Cuộn ngang trong từng hàng (0,36 giây) hoặc mở trang danh mục đầy đủ (0,22 giây). |
+| Ô xem nhanh | Giữ chuột trên thẻ phim 0,25 giây; rời chuột hoặc bấm vào thẻ | Hiện ô tóm tắt ngay cạnh poster (0,15 giây); tự đóng khi rời chuột; bấm mở trang giới thiệu phim. |
+| Lên đầu trang | Bấm nút mũi tên neo ở góc dưới bên phải | Cuộn mượt về lại đầu trang trong 0,4 giây. |
+| Thanh sáu bộ lọc | Bấm mở ô lọc, chọn giá trị hoặc bấm ra ngoài | Mở hoặc đóng danh sách trong 0,12 giây; chọn tiêu chí cập nhật ngay lưới phim (0,2 giây). |
+| Thẻ lọc và danh sách trống | Bấm dấu × trên thẻ, Xóa tất cả bộ lọc hoặc Khám phá tất cả phim | Gỡ điều kiện lọc và quay về danh sách phim đầy đủ (0,2 giây); riêng Phim Việt Nam khóa cố định quốc gia. |
+
+## 4.6. Tương tác trang giới thiệu phim, đánh giá và hộp thoại
+
+### 4.6.1. Mở trình phát, chọn tập và chuyển phần phim bộ
+
+Trang giới thiệu phim là điểm trung gian trước khi người dùng bắt đầu xem, áp dụng cho cả phim lẻ và phim bộ ở hai vai trò khách và thành viên. Ngay dưới phần thông tin phim, bấm nút **Xem ngay** (hoặc **Xem tiếp** kèm số tập nếu đã có tiến độ) sẽ chuyển sang trang xem phim bằng hiệu ứng mờ dần 0,22 giây (Hình 4.27).
+
+Với phim bộ một phần như **Tết ở Làng Địa Ngục**, toàn bộ 12 tập được bày theo lưới ngay dưới khối giới thiệu để người dùng bấm chọn trực tiếp tập muốn mở (Hình 4.28). Vì bộ phim này nằm sẵn trong danh sách theo dõi của tài khoản mẫu, nút **Theo dõi** hiển thị ngay trạng thái đã lưu có dấu tích màu đỏ hồng. Với phim bộ nhiều phần như **Khi Cuộc Đời Cho Bạn Quả Quýt**, thanh chọn phần cho phép bấm chuyển trực tiếp giữa **Phần 1** (Tập 1 đến 4) và **Phần 4** (Tập 13 đến 16) ngay trên trang mà không làm mất ngữ cảnh (Hình 4.29).
+
+![Thao tác bấm nút Xem ngay trên trang giới thiệu phim chuyển sang trang trình phát (0,22 giây)](anh/27-chi-tiet-03b-xem-ngay-220ms.png)
+
+*Hình 4.27. Thao tác bấm nút Xem ngay trên trang giới thiệu phim chuyển sang trang trình phát (0,22 giây).*
+
+![Trang giới thiệu phim bộ Tết ở Làng Địa Ngục với nút Theo dõi ở trạng thái đã lưu (dấu tích) và lưới chọn 12 tập](anh/28-chi-tiet-phim-bo-03j-tet-o-lang-dia-nguc.png)
+
+*Hình 4.28. Trang giới thiệu phim bộ Tết ở Làng Địa Ngục với nút Theo dõi ở trạng thái đã lưu (dấu tích) và lưới chọn 12 tập.*
+
+![Chuyển danh sách tập giữa Phần 1 (trái) và Phần 4 (phải) trên trang giới thiệu phim bộ nhiều phần](anh/29-chuyen-phan-phim-bo-03f-va-03e.png)
+
+*Hình 4.29. Chuyển danh sách tập giữa Phần 1 (trái) và Phần 4 (phải) trên trang giới thiệu phim bộ nhiều phần.*
+
+### 4.6.2. Xem trailer và thao tác theo dõi theo vai trò người dùng
+
+Bấm nút **Trailer** cạnh nút xem hoặc bấm vào khung **Trailer chính thức** ở cột phải sẽ mở hộp thoại phát trailer ngay trên nền tối phủ mờ (0,15 – 0,18 giây, Hình 4.30). Khi đóng hộp thoại bằng nút dấu **×** hoặc bấm ra vùng nền xung quanh, người dùng trở về đúng vị trí đang đọc trên trang phim.
+
+Riêng nút **Theo dõi** có phản hồi khác nhau tùy người dùng đã đăng nhập hay chưa. Khi khách bấm **Theo dõi**, hộp thoại **Đăng nhập để theo dõi** mở ngay trên trang phim kèm nút **Đăng nhập ngay** (dẫn sang trang đăng nhập) và nút **Để sau** (đóng hộp thoại để tiếp tục xem thông tin, Hình 4.31). Khi thành viên bấm **Theo dõi**, nút đổi trạng thái ngay tại chỗ từ biểu tượng dấu trang sang dấu tích **✓ Theo dõi** màu đỏ hồng trên nền đậm, đồng thời hiện thông báo ngắn *"Đã thêm vào danh sách theo dõi."* rồi tự tắt sau 2,2 giây (Hình 4.32). Bấm thêm lần nữa sẽ bỏ lưu phim, hiện thông báo *"Đã bỏ theo dõi phim."* và đưa nút trở lại trạng thái ban đầu.
+
+![Bấm nút Trailer mở hộp thoại phát trailer ngay trên trang phim (trái) và giao diện hộp thoại trailer (phải)](anh/30-mo-trailer-03b-va-modal-m1.png)
+
+*Hình 4.30. Bấm nút Trailer mở hộp thoại phát trailer ngay trên trang phim (trái) và giao diện hộp thoại trailer (phải).*
+
+![Khách bấm nút Theo dõi mở hộp thoại nhắc đăng nhập (trái) và chi tiết hai lựa chọn trong hộp thoại (phải)](anh/31-theo-doi-khach-03a-va-modal-m2.png)
+
+*Hình 4.31. Khách bấm nút Theo dõi mở hộp thoại nhắc đăng nhập (trái) và chi tiết hai lựa chọn trong hộp thoại (phải).*
+
+![Bốn trạng thái chuyển đổi của nút Theo dõi khi thêm hoặc bỏ phim khỏi danh sách, kèm thanh thông báo tự ẩn sau 2,2 giây](anh/32-nut-theo-doi-ic11-cap-nhat.png)
+
+*Hình 4.32. Bốn trạng thái chuyển đổi của nút Theo dõi khi thêm hoặc bỏ phim khỏi danh sách, kèm thanh thông báo tự ẩn sau 2,2 giây.*
+
+### 4.6.3. Chấm điểm sao, gửi bình luận và duyệt phim cùng thể loại
+
+Khu vực **Đánh giá & Bình luận** cho phép cả khách và thành viên đọc, lọc bình luận theo số sao và sắp xếp theo thời gian bằng cùng kiểu ô chọn nền tối. Với khách, nút **Đăng nhập** đặt cạnh bảng điểm dẫn về trang đăng nhập. Với thành viên, người dùng bấm chọn từ 1 đến 5 ngôi sao; số sao đã chọn sáng màu vàng ngay lập tức và cập nhật nhãn tương ứng (Hình 4.33, trái). Sau khi viết cảm nhận và bấm **Gửi đánh giá**, trang cập nhật điểm trung bình (ví dụ tăng từ 4,5 lên 4,7), hiện bình luận mới của Minh Quân ngay đầu danh sách kèm thông báo xác nhận (Hình 4.33, phải). Bên dưới cùng, hàng **Phim cùng thể loại** giữ cùng thao tác cuộn ngang và nút **Xem tất cả**.
+
+![Bộ chọn từ 1 đến 5 sao đổi màu ngay khi bấm (trái) và kết quả sau khi gửi đánh giá mới lên danh sách bình luận (phải)](anh/33-chon-sao-ic4-va-gui-danh-gia-03b-03g.png)
+
+*Hình 4.33. Bộ chọn từ 1 đến 5 sao đổi màu ngay khi bấm (trái) và kết quả sau khi gửi đánh giá mới lên danh sách bình luận (phải).*
+
+## 4.7. Tương tác trang xem phim và trình phát mô phỏng
+
+### 4.7.1. Phát, tạm dừng, tua nhanh, chỉnh âm lượng và cài đặt trình phát
+
+Trên trang xem phim, khung phát tỉ lệ 16:9 đặt ở đầu trang, phía dưới có tên phim, nút **Trailer**, đường dẫn quay về trang giới thiệu và danh sách tập (với phim bộ). Bấm nút phát lớn giữa khung hình hoặc nút phát/tạm dừng ở góc dưới trái sẽ chuyển qua lại giữa hai trạng thái tạm dừng và đang phát bằng hiệu ứng mờ dần 0,15 giây (Hình 4.34). Với phim bộ, người dùng chuyển tập nhanh bằng nút **Tập trước**, **Tập tiếp theo** hoặc bấm trực tiếp vào thẻ tập bên dưới.
+
+![Bấm nút phát giữa màn hình chuyển trình phát từ trạng thái tạm dừng sang đang phát (0,15 giây)](anh/34-phat-tam-dung-04a-04b-150ms.png)
+
+*Hình 4.34. Bấm nút phát giữa màn hình chuyển trình phát từ trạng thái tạm dừng sang đang phát (0,15 giây).*
+
+Ngay trên thanh điều khiển dưới đáy khung phát, nhóm xây dựng đầy đủ các thao tác quen thuộc mà không cần rời khỏi màn hình xem:
+
+- **Tua lùi hoặc tua tới 10 giây và mở cài đặt trình phát:** Người dùng bấm vào hai nút tua ±10 giây hoặc nhấn phím mũi tên trái/phải trên bàn phím; dấu hiệu **-10s** hoặc **+10s** hiện thoáng qua khung hình (0,12 giây) rồi tự biến mất sau 0,7 giây. Bấm biểu tượng bánh răng sẽ mở bảng **Cài đặt trình phát** gồm ba mục **Phụ đề**, **Chất lượng** và **Thuyết minh**; bấm vào từng mục sẽ xổ các lựa chọn tương ứng và tự đóng khi bấm ra ngoài khung cài đặt (Hình 4.35).
+- **Điều chỉnh âm lượng và tắt tiếng nhanh:** Thanh âm lượng hỗ trợ bốn mức minh họa (100%, 65%, 30% và tắt tiếng). Người dùng bấm dọc thanh trượt để đổi mức âm, hoặc bấm vào biểu tượng loa hay nhấn phím **M** trên bàn phím để tắt và bật tiếng ngay lập tức với chuyển động mượt 0,16 giây (Hình 4.36).
+
+![Các trạng thái của thanh điều khiển trình phát gồm tua ±10 giây và menu cài đặt Phụ đề, Chất lượng, Thuyết minh](anh/35-thanh-dieu-khien-trinh-phat-ic10.png)
+
+*Hình 4.35. Các trạng thái của thanh điều khiển trình phát gồm tua ±10 giây và menu cài đặt Phụ đề, Chất lượng, Thuyết minh.*
+
+![Bốn mức điều chỉnh âm lượng cùng thao tác tắt tiếng nhanh bằng nút loa hoặc phím M](anh/36-thanh-am-luong-ic12-phim-m.png)
+
+*Hình 4.36. Bốn mức điều chỉnh âm lượng cùng thao tác tắt tiếng nhanh bằng nút loa hoặc phím M.*
+
+### 4.7.2. Phóng toàn màn hình và thoát về đúng phim đang xem
+
+Khi bấm vào nút phóng toàn màn hình ở góc dưới cùng bên phải thanh điều khiển, khung phát mở rộng mượt trong 0,25 giây sang chế độ toàn màn hình (Hình 4.37). Nhóm tách riêng vùng bấm toàn màn hình theo từng bộ phim (chẳng hạn phim lẻ thông thường và nhánh riêng của **Hai Phượng**, Hình 4.39) để khi phóng to luôn hiển thị đúng khung hình đang xem.
+
+Ở chế độ toàn màn hình, người dùng có thể bấm nút thu nhỏ ở góc dưới bên phải hoặc nhấn phím **Esc** trên bàn phím để quay trở lại chính xác trang xem phim trước đó, ngay cả khi trước lúc phóng to vừa mở bảng cài đặt hoặc vừa tua nhanh (Hình 4.38). Các thông số chính của trang giới thiệu phim và trình phát được tổng hợp tại Bảng 4.4.
+
+![Bấm nút Toàn màn hình phóng khung phát sang chế độ toàn màn hình bằng chuyển động mượt 0,25 giây](anh/37-toan-man-hinh-hit-fullscreen-04a-04g.png)
+
+*Hình 4.37. Bấm nút Toàn màn hình phóng khung phát sang chế độ toàn màn hình bằng chuyển động mượt 0,25 giây.*
+
+![Hai cách thoát chế độ toàn màn hình về đúng trang trước đó: nhấn phím Esc (trên) hoặc bấm nút thu nhỏ (dưới)](anh/38-thoat-toan-man-hinh-esc-va-nut-thu-nho.png)
+
+*Hình 4.38. Hai cách thoát chế độ toàn màn hình về đúng trang trước đó: nhấn phím Esc (trên) hoặc bấm nút thu nhỏ (dưới).*
+
+![Trang xem phim lẻ Hai Phượng (trái) và chế độ toàn màn hình tương ứng của cùng bộ phim (phải)](anh/39-nhanh-xem-va-toan-man-hinh-hai-phuong-04l-04n.png)
+
+*Hình 4.39. Trang xem phim lẻ Hai Phượng (trái) và chế độ toàn màn hình tương ứng của cùng bộ phim (phải).*
+
+*Bảng 4.4. Tóm tắt các tương tác chính của trang giới thiệu phim và trình phát.*
+
+| Khu vực | Thao tác của người dùng | Phản hồi của giao diện |
+| --- | --- | --- |
+| Mở phim và đổi phần | Bấm Xem ngay, Xem tiếp, chọn tập hoặc đổi Phần 1 / Phần 4 | Chuyển sang trình phát tương ứng (0,22 giây) hoặc cập nhật ngay lưới tập của phần được chọn. |
+| Xem trailer | Bấm nút Trailer hoặc khung Trailer chính thức; bấm dấu × | Mở hộp thoại trailer trên nền tối mờ (0,15 – 0,18 giây) và đóng về đúng vị trí đang đọc. |
+| Theo dõi phim | Bấm nút Theo dõi (khách và thành viên) | Khách nhận hộp thoại nhắc đăng nhập; thành viên đổi nút sang ✓ Theo dõi kèm thông báo tự tắt sau 2,2 giây. |
+| Đánh giá và bình luận | Bấm chọn 1–5 sao, lọc bình luận và bấm Gửi đánh giá | Ngôi sao sáng ngay khi bấm; gửi xong cập nhật điểm trung bình và thêm bình luận mới lên đầu danh sách. |
+| Phát, tua và cài đặt | Bấm phát/tạm dừng, tua ±10s (hoặc phím ← / →), bấm bánh răng | Đổi trạng thái phát (0,15 giây); hiện dấu ±10s trong 0,7 giây; mở menu chọn Phụ đề, Chất lượng, Thuyết minh. |
+| Âm lượng và toàn màn hình | Bấm thanh âm lượng, phím M; bấm toàn màn hình, nút thu nhỏ hoặc Esc | Chỉnh bốn mức âm hoặc tắt tiếng mượt (0,16 giây); phóng toàn màn hình (0,25 giây) và thoát về đúng trang gốc. |
+
+## 4.8. Tương tác khu vực quản lý tài khoản
+
+### 4.8.1. Điều hướng chung giữa các trang tài khoản
+
+Khu vực quản lý tài khoản tập hợp bốn trang dành riêng cho thành viên sau khi đăng nhập gồm **Trang cá nhân**, **Lịch sử xem**, **Theo dõi** và **Cài đặt**, đi kèm hệ thống mười một thanh thông báo ngắn dùng chung toàn website (Hình 4.40 và Hình 4.41).
+
+![Tổng quan khu vực quản lý tài khoản (phần 1: Trang cá nhân, Lịch sử xem, Theo dõi, Cài đặt và các thanh thông báo ngắn)](anh/40-tong-quan-cum-5-phan-1.png)
+
+*Hình 4.40. Tổng quan khu vực quản lý tài khoản (phần 1: Trang cá nhân, Lịch sử xem, Theo dõi, Cài đặt và các thanh thông báo ngắn).*
+
+![Tổng quan khu vực quản lý tài khoản (phần 2: các trạng thái lọc, trạng thái trống của Lịch sử xem và bản chuyển ngôn ngữ của trang Cài đặt)](anh/41-tong-quan-cum-5-phan-2.png)
+
+*Hình 4.41. Tổng quan khu vực quản lý tài khoản (phần 2: các trạng thái lọc, trạng thái trống của Lịch sử xem và bản chuyển ngôn ngữ của trang Cài đặt).*
+
+Cả bốn trang dùng chung một cột điều hướng nằm cố định bên trái. Khi người dùng bấm sang mục khác, nội dung bên phải đổi mượt mà và vạch nổi bật dịch sang đúng trang đang mở (Hình 4.42). Đường dẫn **Trang chủ > Tài khoản** phía trên tiêu đề cho phép quay nhanh về trang chủ bất cứ lúc nào.
+
+![Luồng chuyển đổi giữa bốn trang tài khoản từ cột điều hướng bên trái trên Trang cá nhân](anh/42-luong-dieu-huong-flow-5.png)
+
+*Hình 4.42. Luồng chuyển đổi giữa bốn trang tài khoản từ cột điều hướng bên trái trên Trang cá nhân.*
+
+### 4.8.2. Xem và chỉnh sửa thông tin trên trang cá nhân
+
+Mặc định, **Trang cá nhân** hiển thị tên hiển thị, email và ngày tham gia ở dạng chỉ đọc để tránh người dùng vô tình chạm nhầm làm đổi thông tin. Khi bấm nút **Chỉnh sửa**, trường **Tên hiển thị** chuyển sang ô nhập liệu ngay tại chỗ mà không cần bật hộp thoại riêng hay tải lại trang (Hình 4.43). Sau đó, người dùng bấm **Hủy** để giữ nguyên tên cũ, hoặc bấm **Lưu thay đổi** để quay lại chế độ xem kèm thông báo ngắn *"Đã cập nhật thông tin."*.
+
+![Chuyển đổi hai chiều giữa chế độ xem hồ sơ (trái) và chế độ chỉnh sửa tên hiển thị tại chỗ (phải) trên Trang cá nhân](anh/43-trang-ca-nhan-12a-12b.png)
+
+*Hình 4.43. Chuyển đổi hai chiều giữa chế độ xem hồ sơ (trái) và chế độ chỉnh sửa tên hiển thị tại chỗ (phải) trên Trang cá nhân.*
+
+### 4.8.3. Lọc trạng thái, rê chuột và xóa từng mục trong Lịch sử xem
+
+Ở đầu trang **Lịch sử xem**, ba nút lọc **Tất cả**, **Đang xem** và **Đã xem xong** cho phép thu hẹp danh sách theo tiến độ (Hình 4.44). Nút đang chọn luôn đi kèm dấu tích (**✓**) bên cạnh màu nền riêng để người dùng dễ phân biệt trạng thái, kể cả khi nhìn lướt nhanh.
+
+![Chuyển đổi giữa ba bộ lọc Tất cả, Đang xem, Đã xem xong và màn hình trạng thái trống của Lịch sử xem](anh/44-bo-loc-lich-su-xem-13a-13d.png)
+
+*Hình 4.44. Chuyển đổi giữa ba bộ lọc Tất cả, Đang xem, Đã xem xong và màn hình trạng thái trống của Lịch sử xem.*
+
+Khi người dùng rê chuột lên một hàng phim bất kỳ trong danh sách, kích thước hàng vẫn giữ nguyên, viền sáng nhẹ hơn và nút **Xóa khỏi lịch sử** (biểu tượng thùng rác) hiện ra tách biệt ở ngoài mép phải thẻ (Hình 4.45 và Hình 4.46). Khi rời chuột khỏi hàng, nút tự ẩn đi nhẹ nhàng (0,12 giây). Cách đặt nút xóa ở ngoài mép thẻ giúp tách riêng thao tác xóa khỏi nút **Xem tiếp** hoặc **Mở lại**, giảm khả năng bấm nhầm khi người dùng chỉ muốn mở lại phim.
+
+Khi bấm vào nút xóa, chỉ riêng mục đó biến mất khỏi danh sách; các hàng phía dưới trượt lên mượt mà (0,2 giây) và số lượng mục hiển thị phía trên tự giảm theo (từ 3 xuống 2 rồi xuống 1). Nếu xóa hết mục cuối cùng, trang tự chuyển sang màn hình lịch sử trống kèm nút **Khám phá phim** dẫn về danh mục. Ngoài ra, bấm **Xem tiếp** hoặc **Mở lại** trên từng hàng sẽ đưa người dùng thẳng tới trình phát của đúng phim đó.
+
+![Mạng chuyển đổi các trạng thái rê chuột và xóa từng hàng phim trên danh sách Lịch sử xem](anh/45-bang-lich-su-ic13-day-tuong-tac.png)
+
+*Hình 4.45. Mạng chuyển đổi các trạng thái rê chuột và xóa từng hàng phim trên danh sách Lịch sử xem.*
+
+![Thiết lập chuyển động khi xóa một mục khỏi lịch sử (trái) và khi rời chuột khỏi hàng phim (phải)](anh/46-thong-so-tuong-tac-ic13.png)
+
+*Hình 4.46. Thiết lập chuyển động khi xóa một mục khỏi lịch sử (trái) và khi rời chuột khỏi hàng phim (phải).*
+
+### 4.8.4. Sắp xếp và bỏ theo dõi từng phim trên trang Theo dõi
+
+Trang **Theo dõi** tập hợp bốn tựa phim thành viên đã lưu để xem sau (**Thám Tử Kiên**, **Mai**, **Tết ở Làng Địa Ngục**, **Tears of Steel**). Ở phía trên lưới phim, ô sắp xếp cho phép chuyển giữa thứ tự theo năm phát hành mới nhất hoặc mới thêm vào theo dõi, với kiểu thả xuống nền tối đồng bộ cùng trang Khám phá. Bấm trực tiếp vào poster hoặc tên phim sẽ mở trang giới thiệu tương ứng (Hình 4.47).
+
+![Liên kết mở trang giới thiệu phim từ từng thẻ trên trang Theo dõi (trái) và nút Khám phá phim ở trạng thái trống (phải)](anh/47-trang-theo-doi-14a-14b.png)
+
+*Hình 4.47. Liên kết mở trang giới thiệu phim từ từng thẻ trên trang Theo dõi (trái) và nút Khám phá phim ở trạng thái trống (phải).*
+
+Ở góc trên bên phải mỗi thẻ có nút **Bỏ theo dõi** mang dấu **×**. Khi rê chuột tới nút này, nền nút đổi sang đỏ đặc trong 0,14 giây để cảnh báo rõ thao tác gỡ phim. Nhờ thiết kế đầy đủ mười lăm tổ hợp còn lại của bốn thẻ phim (Hình 4.48), người dùng trên bản mẫu có thể bấm bỏ bất kỳ phim nào theo bất kỳ thứ tự nào: chỉ riêng phim đó biến mất, các thẻ còn lại dồn mượt sang trái (0,22 giây) và bộ đếm phía trên tự giảm từ 4 xuống 3, 2, 1. Khi gỡ nốt phim cuối cùng, giao diện tự chuyển sang trang theo dõi trống kèm nút **Khám phá phim**.
+
+![Mười lăm trạng thái xóa từng phim theo mọi thứ tự trên lưới Theo dõi (trái) và nút Bỏ theo dõi đổi nền đỏ khi rê chuột (phải)](anh/48-luoi-theo-doi-ic15-va-nut-xoa-ic1.png)
+
+*Hình 4.48. Mười lăm trạng thái xóa từng phim theo mọi thứ tự trên lưới Theo dõi (trái) và nút Bỏ theo dõi đổi nền đỏ khi rê chuột (phải).*
+
+### 4.8.5. Tùy chỉnh trên trang Cài đặt và hệ thống thông báo ngắn
+
+Trang **Cài đặt** gom các tùy chọn về ngôn ngữ, trình phát, thông báo và đổi mật khẩu. Người dùng có thể đổi giữa Tiếng Việt và Tiếng Anh ngay trong phần **Ngôn ngữ hiển thị** hoặc bằng nút **VI | EN** ở đầu trang (Hình 4.49). Khi chuyển sang tiếng Anh, toàn bộ nhãn trang Cài đặt đổi sang tiếng Anh kèm thanh thông báo góc dưới phải; khi chuyển ngược về tiếng Việt, trang hiện thông báo *"Đã chuyển sang Tiếng Việt."* rồi tự ẩn sau 2,2 giây.
+
+![Luồng chuyển đổi ngôn ngữ hai chiều trên trang Cài đặt giữa tiếng Việt và tiếng Anh kèm thông báo xác nhận](anh/49-cai-dat-chuyen-ngu-15-21c-switchedvi.png)
+
+*Hình 4.49. Luồng chuyển đổi ngôn ngữ hai chiều trên trang Cài đặt giữa tiếng Việt và tiếng Anh kèm thông báo xác nhận.*
+
+Ba công tắc gạt cho phép bật hoặc tắt tự động phát tập tiếp theo và các thông báo phim mới bằng chuyển động trượt mượt trong 0,16 giây; ba ô chọn thả xuống giữ chung kiểu nền tối để chỉnh ngôn ngữ, chất lượng mặc định và phụ đề mặc định (Hình 4.50). Ở khối **Đổi mật khẩu**, bấm nút xác nhận sẽ hiện dòng *"Đã lưu mật khẩu mới."* rồi tự trở về trạng thái bình thường sau 2,2 giây (Hình 4.51).
+
+Xuyên suốt toàn bộ Rạp Nhà, nhóm dùng chung mười một thanh thông báo ngắn cho các thao tác thành công như thêm hoặc bỏ theo dõi, lưu cài đặt, cập nhật hồ sơ, gửi bình luận, đăng xuất, xóa lịch sử, đổi mật khẩu, đổi ngôn ngữ và gửi lại mã OTP (Hình 4.52). Tất cả đều hiện ở góc dưới phải mà không che vùng làm việc chính và tự tắt sau 2,2 giây nên người dùng không cần mất thêm thao tác bấm đóng.
+
+![Công tắc gạt bật tắt trên trang Cài đặt (trái) và các ô chọn thả xuống ngôn ngữ, chất lượng, phụ đề (phải)](anh/50-cong-tac-ic3-va-dropdown-ic8.png)
+
+*Hình 4.50. Công tắc gạt bật tắt trên trang Cài đặt (trái) và các ô chọn thả xuống ngôn ngữ, chất lượng, phụ đề (phải).*
+
+![Phản hồi xác nhận ngay cạnh nút Đổi mật khẩu (trái) và thiết lập tự trở về trạng thái chờ sau 2,2 giây (phải)](anh/51-doi-mat-khau-ic11-va-after-delay.png)
+
+*Hình 4.51. Phản hồi xác nhận ngay cạnh nút Đổi mật khẩu (trái) và thiết lập tự trở về trạng thái chờ sau 2,2 giây (phải).*
+
+![Mười một thanh thông báo ngắn dùng chung toàn website (trái) và thiết lập tự đóng sau 2,2 giây (phải)](anh/52-he-thong-11-toast-h4a-h4k.png)
+
+*Hình 4.52. Mười một thanh thông báo ngắn dùng chung toàn website (trái) và thiết lập tự đóng sau 2,2 giây (phải).*
+
+## 4.9. Tương tác chân trang và các trang thông tin, hỗ trợ
+
+### 4.9.1. Chân trang và trang báo lỗi 404
+
+Chân trang xuất hiện cố định ở cuối mọi màn hình với năm liên kết **Giới thiệu**, **Liên hệ**, **Hướng dẫn sử dụng**, **Câu hỏi thường gặp** và **Điều khoản** (Hình 4.53). Nhóm thiết kế bốn phiên bản chân trang theo đúng vai trò khách hoặc thành viên và hai ngôn ngữ, nên khi người dùng mở các trang hỗ trợ, trạng thái đăng nhập và ngôn ngữ hiện tại vẫn được giữ nguyên. Nếu người dùng mở phải một đường dẫn không tồn tại, trang lỗi **404** thông báo ngắn gọn và đặt nút **Về trang chủ** ngay giữa màn hình để quay lại đúng trang chủ hiện hành.
+
+![Tổng quan các liên kết từ chân trang tới năm trang thông tin, hỗ trợ và trang báo lỗi 404 cho cả khách lẫn thành viên](anh/53-tong-quan-cum-6-footer-404.png)
+
+*Hình 4.53. Tổng quan các liên kết từ chân trang tới năm trang thông tin, hỗ trợ và trang báo lỗi 404 cho cả khách lẫn thành viên.*
+
+### 4.9.2. Trang Giới thiệu & Liên hệ và Điều khoản sử dụng
+
+Trên trang **Giới thiệu & Liên hệ**, sau khi điền góp ý vào biểu mẫu phản hồi nhanh và bấm gửi, một hộp thoại xác nhận **Đã gửi phản hồi thành công** xuất hiện trên nền tối mờ và đóng lại khi bấm **Đóng** hoặc bấm ra ngoài (Hình 4.54). Cột phải đặt sẵn hai lối tắt sang **Hướng dẫn sử dụng** và **Câu hỏi thường gặp**. Ở trang **Điều khoản sử dụng**, người dùng có thể quay về đầu website qua đường dẫn **Trang chủ** hoặc bấm **Liên hệ nhóm** ở cuối trang để mở ngay khối liên hệ.
+
+![Luồng gửi biểu mẫu mở hộp thoại phản hồi thành công trên trang Giới thiệu & Liên hệ và các lối nối chéo sang trang hỗ trợ](anh/54-gioi-thieu-lien-he-16a-m4a-dieu-khoan.png)
+
+*Hình 4.54. Luồng gửi biểu mẫu mở hộp thoại phản hồi thành công trên trang Giới thiệu & Liên hệ và các lối nối chéo sang trang hỗ trợ.*
+
+### 4.9.3. Trang Hướng dẫn sử dụng và cơ chế kiểm tra đăng nhập
+
+Trang **Hướng dẫn sử dụng** có nút **Khám phá Trang chủ** ở đầu trang, liên kết hai chiều với trang **Giới thiệu & Liên hệ** và **Câu hỏi thường gặp** (Hình 4.55), cùng sáu thẻ tác vụ nhanh để người dùng mới bấm vào thử ngay từng chức năng chính.
+
+Điểm đáng chú ý là sáu thẻ này phản ánh đúng cơ chế phân quyền của website (Hình 4.56): khi đã đăng nhập, cả sáu thẻ đều mở thẳng đúng trang đích gồm cả **Theo dõi**, **Lịch sử xem** và **Cài đặt**; còn khi là khách, ba thẻ công khai (tìm phim, lọc danh mục, dùng trình phát) hoạt động bình thường nhưng ba thẻ liên quan đến dữ liệu cá nhân sẽ tự động chuyển hướng sang trang **Đăng nhập**.
+
+![Liên kết qua lại giữa trang Hướng dẫn sử dụng với trang Giới thiệu & Liên hệ và Câu hỏi thường gặp](anh/55-huong-dan-su-dung-17a-dieu-huong.png)
+
+*Hình 4.55. Liên kết qua lại giữa trang Hướng dẫn sử dụng với trang Giới thiệu & Liên hệ và Câu hỏi thường gặp.*
+
+![So sánh ba thẻ tác vụ cá nhân trên trang Hướng dẫn sử dụng: thành viên mở thẳng trang đích (trái) và khách được chuyển sang trang Đăng nhập (phải)](anh/56-bao-ve-tuyen-route-guard-17a-17b.png)
+
+*Hình 4.56. So sánh ba thẻ tác vụ cá nhân trên trang Hướng dẫn sử dụng: thành viên mở thẳng trang đích (trái) và khách được chuyển sang trang Đăng nhập (phải).*
+
+### 4.9.4. Đóng mở câu hỏi trên trang Câu hỏi thường gặp
+
+Trang **Câu hỏi thường gặp** xếp năm câu hỏi thành danh sách đóng mở độc lập. Khi bấm vào tiêu đề một câu hỏi, mũi tên ở mép phải xoay ngược 180 độ, viền thẻ sáng rõ hơn và phần câu trả lời mở ra mượt mà trong 0,18 giây (Hình 4.57). Nhờ tách độc lập từng mục, người dùng có thể mở nhiều câu trả lời cùng lúc để so sánh mà không làm tải lại trang. Bảng 4.5 tóm tắt các tương tác chính của khu vực tài khoản và hỗ trợ.
+
+![Trạng thái đóng mở của từng câu hỏi thường gặp (trái) và thiết lập chuyển động mượt 0,18 giây khi bấm (phải)](anh/57-cau-hoi-thuong-gap-ic2-accordion.png)
+
+*Hình 4.57. Trạng thái đóng mở của từng câu hỏi thường gặp (trái) và thiết lập chuyển động mượt 0,18 giây khi bấm (phải).*
+
+*Bảng 4.5. Tóm tắt các tương tác chính của khu vực tài khoản và các trang hỗ trợ.*
+
+| Khu vực | Thao tác của người dùng | Phản hồi của giao diện |
+| --- | --- | --- |
+| Điều hướng tài khoản | Bấm chọn mục trên cột trái hoặc Trang chủ | Chuyển mượt giữa bốn trang tài khoản và làm nổi bật trang đang mở. |
+| Trang cá nhân | Bấm Chỉnh sửa, sau đó Hủy hoặc Lưu thay đổi | Mở ô đổi tên ngay tại chỗ; lưu xong quay lại chế độ xem kèm thông báo ngắn. |
+| Lịch sử xem | Chọn ba nút lọc; rê chuột lên hàng và bấm nút xóa | Bộ lọc hiện dấu tích; nút xóa hiện ở ngoài mép phải; xóa từng mục giảm số đếm mượt (0,2 giây) và chuyển trang trống khi xóa hết. |
+| Theo dõi | Đổi cách sắp xếp; rê chuột và bấm dấu × trên thẻ phim | Nút xóa đổi nền đỏ (0,14 giây); xóa riêng từng phim dồn thẻ sang trái (0,22 giây), giảm số đếm và chuyển trang trống khi xóa hết. |
+| Cài đặt và Thông báo | Gạt công tắc, chọn danh sách, đổi ngôn ngữ hoặc đổi mật khẩu | Công tắc trượt mượt (0,16 giây); đổi ngôn ngữ hai chiều và mọi thông báo ngắn đều tự tắt sau 2,2 giây. |
+| Hỗ trợ và FAQ | Gửi phản hồi; bấm sáu thẻ hướng dẫn; bấm câu hỏi FAQ | Mở hộp thoại xác nhận; thẻ cá nhân tự chuyển sang Đăng nhập nếu là khách; câu hỏi FAQ đóng mở mượt (0,18 giây). |
+
+## 4.10. Tổng hợp thành phần tương tác, phạm vi bản mẫu và đề xuất cải tiến
+
+### 4.10.1. Tổng hợp mười lăm nhóm thành phần tương tác tái sử dụng
+
+Thay vì phải nhân bản rất nhiều màn hình cho từng thay đổi nhỏ như bật công tắc, chọn số sao hay xóa một thẻ phim, nhóm tách toàn bộ phản hồi lặp lại thành mười lăm nhóm thành phần tái sử dụng (tổng cộng 128 trạng thái) đặt tập trung ở cụm riêng, kết hợp cùng thanh đầu trang, chân trang và nút **Lên đầu trang** (Hình 4.58, Hình 4.59 và Hình 4.60). Cách làm này giúp bản mẫu gọn gàng, dễ chỉnh sửa đồng loạt và giữ nhịp chuyển động nhất quán trên mọi màn hình (Bảng 4.6).
+
+![Tổng quan cụm thành phần tương tác tái sử dụng dùng chung cho toàn bộ bản mẫu Rạp Nhà](anh/58-tong-quan-cum-7-ui-kit-ic1-ic14.png)
+
+*Hình 4.58. Tổng quan cụm thành phần tương tác tái sử dụng dùng chung cho toàn bộ bản mẫu Rạp Nhà.*
+
+![Mười chín trạng thái rê chuột và xóa từng mục của bảng Lịch sử xem](anh/59-bien-the-ic13-history-board.png)
+
+*Hình 4.59. Mười chín trạng thái rê chuột và xóa từng mục của bảng Lịch sử xem.*
+
+![Mười lăm trạng thái tổ hợp khi bỏ theo dõi từng phim trên lưới Theo dõi](anh/60-bien-the-ic15-watchlist-board.png)
+
+*Hình 4.60. Mười lăm trạng thái tổ hợp khi bỏ theo dõi từng phim trên lưới Theo dõi.*
+
+*Bảng 4.6. Tổng hợp mười lăm nhóm thành phần tương tác tái sử dụng trên bản mẫu Figma.*
+
+| STT | Nhóm thành phần tương tác | Số trạng thái | Cách phản hồi và vị trí áp dụng |
 | --- | --- | --- | --- |
-| `Dissolve` | `120–220ms` | `Ease out` | Chuyển trang chính, đóng/mở trình đơn thả xuống, hộp thoại modal và lớp phủ xem nhanh. |
-| `Smart animate` | `160–280ms` | `Ease out` | Chuyển slide banner (`250–280ms`), gạt công tắc (`160ms`), chuyển ngữ (`180ms`), mở FAQ (`180ms`), dồn thẻ khi xóa (`200–220ms`), phóng toàn màn hình (`250ms`). |
-| `Scroll animate` | `360–400ms` | `Ease out` | Cuộn ngang từng hàng phim bằng nút mũi tên (`360ms`) và nút nổi **Lên đầu trang** (`400ms`). |
-| `After delay` | `500–2.200ms` | `Ease out` | Mô phỏng gõ tìm kiếm (`500ms`), gõ ô nhập liệu (`550ms`), tua nhanh ±10s (`700ms`), màn hình `11-Loading` (`700ms`) và tự ẩn thông báo Toast (`2.200ms`). |
-
-## 4.2. Tương tác Đầu trang (.site-header) và Chuyển ngữ (Cụm 1)
-
-Khu vực điều hướng toàn cục được tổ chức trong `Cụm 1 · Đầu trang & Overlays` gồm 7 lớp phủ (`O1a/O1b`, `O2a/O2b`, `O3a/O3b`, `H1`) và Component Set **`.site-header`** với **18 biến thể** (tổng cộng 271 nút tương tác và 308 phản hồi). Thanh đầu trang có kích thước `1475 × 75px`, được neo cố định ở mép trên khung nhìn (`Scroll position: Fixed`) trên mọi màn hình cuộn dọc, giúp người dùng luôn tiếp cận nhanh thanh tìm kiếm, bộ lọc thể loại và trình đơn tài khoản.
-
-Hệ thống 18 biến thể của `.site-header` được tổ hợp theo ba trục ngữ cảnh: trạng thái định danh (**Guest / Auth**), ngôn ngữ (**VI / EN**) và trạng thái trình đơn (**Closed / Genres / SearchTyping / SearchResults / Avatar**). Các tương tác trọng tâm trên thanh đầu trang bao gồm (Hình 4.3, Hình 4.4 và Hình 4.5):
-
-- **Chuyển đổi trạng thái Khách ↔ Thành viên và chỉ báo trang hiện hành:** Ở các màn hình Khách (`01a`–`01c`, `02a`–`02g`, `03a`, `03c`–`03d`, `03h`, `05a`), góc phải hiển thị nút viền **Đăng nhập** dẫn trực tiếp sang Flow 2. Khi chuyển sang màn hình Thành viên (`01d`–`01f`, `02h`–`02k`, `03b`, `03e`–`03g`, `03i`–`03j`, `12a`–`15`), nút này đổi thành huy hiệu tròn **MQ** kèm mũi tên mở trình đơn cá nhân. Mục điều hướng đang hoạt động được đánh dấu bằng vạch gạch chân đỏ phía dưới, còn ở các trang xác thực hoặc tài khoản vạch này tự ẩn để tránh nhiễu ngữ cảnh.
-- **Trình đơn thả xuống Thể loại (`Menu=Genres` và `O1a/O1b`):** Khi người dùng nhấp (`On click`) hoặc rê chuột giữ `200ms` (`Mouse enter`) vào nút **Thể loại**, mũi tên đảo hướng lên (`^`) với sắc hồng san hô (`#FF818A`) và xổ danh sách 12 thể loại phim. Chọn một thể loại dẫn ngay sang trang Danh mục đã lọc; khi di chuột ra ngoài (`Mouse leave 120ms` qua `Header-EmptyCloseZone` hoặc các mục lân cận) hay nhấp vào vùng trống (`Dropdown-ClickCatcher`), trình đơn tự động đóng mượt.
-- **Ô tìm kiếm nhanh và hộp gợi ý (`SearchTyping → SearchResults`, `O2a/O2b`):** Nhấp vào ô **Tìm tên phim...** chuyển sang biến thể đang gõ (`Smart animate 160ms`), sau độ trễ `500ms` (`After delay`) tự động xổ hộp gợi ý kết quả tức thời có vạch nhấn đỏ ở mép trái dòng đang chọn. Người dùng có thể nhấp trực tiếp tựa phim gợi ý để mở Trang chi tiết (*Hai Phượng*) hoặc chọn **Xem tất cả kết quả** để sang trang Khám phá.
-- **Trình đơn tài khoản (`Menu=Avatar` và `O3a/O3b`):** Nhấp vào huy hiệu **MQ** xoay mũi tên lên trên và mở danh sách lối tắt tới bốn trang tài khoản (**Trang cá nhân**, **Lịch sử xem**, **Theo dõi**, **Cài đặt**) cùng nút **Đăng xuất** nổi bật màu đỏ trầm đưa người dùng trở về trạng thái Khách kèm thông báo `H4e`.
-- **Chuyển đổi ngôn ngữ hai chiều `VI ↔ EN` (`IC5-Header-LangSwitch` và `IC9-AutoToast`):** Nút viên thuốc `VI | EN` (`IC5`, 2 biến thể) trượt mượt bằng `Smart animate 180ms`. Khi chuyển `VI → EN`, hệ thống mở các màn hình tiếng Anh (`21a`, `21b`, `21c`) kèm `IC9-AutoToast` (*"Switched to English."*). Khi chuyển ngược `EN → VI`, luồng đi qua ba màn hình đích chuyên biệt (`01a-Home-Guest-SwitchedVI`, `01d-Home-Auth-SwitchedVI`, `15-Settings-SwitchedVI`) bật thông báo *"Đã chuyển sang Tiếng Việt."* ghim góc dưới phải và tự ẩn sau `After delay 2.200ms`, bảo đảm các trang mặc định không tự bật thông báo nhầm khi mới mở.
-
-![Hai biến thể tương tác tiêu biểu của .site-header trạng thái Thành viên: mở danh sách 12 Thể loại với mũi tên hướng lên màu nhấn (trên) và hộp gợi ý tìm kiếm nhanh (dưới)](anh/03-dau-trang-the-loai-va-tim-kiem.png)
-
-*Hình 4.3. Hai biến thể tương tác tiêu biểu của .site-header trạng thái Thành viên: mở danh sách 12 Thể loại với mũi tên hướng lên màu nhấn (trên) và hộp gợi ý tìm kiếm nhanh (dưới).*
-
-![Ba lớp phủ điều hướng chính trong Cụm 1: trình đơn 12 thể loại O1a (trái), hộp gợi ý tìm kiếm O2a (giữa) và trình đơn tài khoản O3a (phải)](anh/04-ba-lop-phu-dau-trang-o1-o2-o3.png)
-
-*Hình 4.4. Ba lớp phủ điều hướng chính trong Cụm 1: trình đơn 12 thể loại O1a (trái), hộp gợi ý tìm kiếm O2a (giữa) và trình đơn tài khoản O3a (phải).*
-
-![Component Set chuyển đổi ngôn ngữ IC5-Header-LangSwitch với dây nối tím hai chiều (trái) và hộp thông báo tự ẩn IC9-AutoToast (phải)](anh/05-chuyen-ngu-ic5-va-ic9.png)
-
-*Hình 4.5. Component Set chuyển đổi ngôn ngữ IC5-Header-LangSwitch với dây nối tím hai chiều (trái) và hộp thông báo tự ẩn IC9-AutoToast (phải).*
-
-## 4.3. Tương tác Cụm Xác thực – Flow 2 (Cụm 2)
-
-Nghiệp vụ xác thực tài khoản được gom tập trung trong `Cụm 2 · Xác thực` gắn với **Flow 2 · Đăng nhập & OTP**, bao gồm **14 khung màn hình và hộp thoại** (186 nút tương tác, 197 phản hồi). Bố cục Cụm 2 tổ chức thành ba nhánh mạch lạc: hàng trên là luồng chuẩn (`05a-Login`, `06a-Register`, `07a-OTP-Register`, `11-Loading`), hàng giữa là các trạng thái kiểm tra lỗi biểu mẫu ngay tại chỗ (`05b-Login-Error`, `06b-Register-Error-Terms`, `06c-Register-Error-Password`, `07b-OTP-Register-Error`) và hàng dưới là luồng khôi phục tài khoản (`08a-Forgot-Password`, `09-OTP-Recovery`, `10a-Reset-Password`) kèm ba hộp thoại kết quả `M3a`, `M3b`, `M4b` (Hình 4.6).
-
-![Tổng quan sơ đồ tương tác Cụm 2 · Xác thực (14 khung màn hình và 197 phản hồi) gồm luồng đăng nhập/đăng ký, các trạng thái báo lỗi, luồng khôi phục mật khẩu và nhóm hộp thoại M3a, M3b, M4b](anh/06-tong-quan-cum-2-xac-thuc.png)
-
-*Hình 4.6. Tổng quan sơ đồ tương tác Cụm 2 · Xác thực (14 khung màn hình và 197 phản hồi) gồm luồng đăng nhập/đăng ký, các trạng thái báo lỗi, luồng khôi phục mật khẩu và nhóm hộp thoại M3a, M3b, M4b.*
-
-### 4.3.1. Bộ ô nhập liệu tương tác (IC6-Input-Typing), Đăng nhập và Đăng ký
-
-Toàn bộ các trường nhập dữ liệu trong Cụm 2 (cùng biểu mẫu Cài đặt và Liên hệ) sử dụng Component Set **`IC6-Input-Typing`** gồm **10 biến thể** phủ ba loại trường: **Email** (`Empty → Typing → Filled`), **Mật khẩu** (bổ sung biến thể `Filled ↔ Visible` cho biểu tượng con mắt ẩn/hiện mật khẩu) và **OTP 6 ô** (`Empty → Typing → Filled`). Khi nhấp vào ô trống (`On click`), viền sáng kích hoạt trạng thái gõ và tự động chuyển sang trạng thái đã điền dữ liệu sau `After delay 550ms`, giúp người thử prototype trải nghiệm cảm giác nhập liệu liền mạch (Hình 4.7).
-
-![Component Set IC6-Input-Typing gồm 10 biến thể mô phỏng chu trình nhập liệu Email, Mật khẩu (kèm nút ẩn/hiện) và mã OTP 6 chữ số](anh/07-bo-o-nhap-lieu-ic6.png)
-
-*Hình 4.7. Component Set IC6-Input-Typing gồm 10 biến thể mô phỏng chu trình nhập liệu Email, Mật khẩu (kèm nút ẩn/hiện) và mã OTP 6 chữ số.*
-
-Tại màn hình **`05a-Login`** (Hình 4.8), thẻ biểu mẫu đặt giữa nền tối mờ có liên kết **← Về trang chủ** để quay lại Flow 1, hai trường nhập Email và Mật khẩu, tùy chọn **Ghi nhớ mật khẩu**, liên kết **Quên mật khẩu?** và nút chuyển sang **Đăng ký**. Khi nhấp **Đăng nhập →**, hệ thống chuyển qua `11-Loading` để vào Flow 3, hoặc hiển thị trạng thái lỗi nội tuyến `05b-Login-Error` khi sai thông tin. Tương tự, màn hình **`06a-Register`** thu thập Tên hiển thị, Email, Mật khẩu và xác nhận Điều khoản sử dụng; nếu người dùng chưa đánh dấu đồng ý điều khoản hoặc nhập mật khẩu xác nhận không khớp, hệ thống phản hồi lỗi đỏ ngay trong biểu mẫu qua `06b-Register-Error-Terms` và `06c-Register-Error-Password` để sửa kịp thời mà không mất dữ liệu đã điền (Hình 4.9).
-
-![Màn hình Đăng nhập 05a-Login với thanh đầu trang trạng thái Khách, liên kết quay về trang chủ, trường nhập IC6 và các lối rẽ Quên mật khẩu / Đăng ký](anh/08-man-hinh-dang-nhap-05a.png)
-
-*Hình 4.8. Màn hình Đăng nhập 05a-Login với thanh đầu trang trạng thái Khách, liên kết quay về trang chủ, trường nhập IC6 và các lối rẽ Quên mật khẩu / Đăng ký.*
-
-![Màn hình Đăng ký tài khoản mới 06a-Register (trái) và trạng thái báo lỗi nội tuyến 06b-Register-Error-Terms khi chưa đồng ý Điều khoản sử dụng (phải)](anh/09-dang-ky-06a-va-loi-dieu-khoan-06b.png)
-
-*Hình 4.9. Màn hình Đăng ký tài khoản mới 06a-Register (trái) và trạng thái báo lỗi nội tuyến 06b-Register-Error-Terms khi chưa đồng ý Điều khoản sử dụng (phải).*
-
-### 4.3.2. Xác nhận OTP 6 ô, Khôi phục mật khẩu và Màn hình chờ 11-Loading
-
-Sau khi biểu mẫu đăng ký hợp lệ, nút **Tiếp tục →** đưa người dùng tới **`07a-OTP-Register`** (Hình 4.10) gồm sáu ô nhập ký tự tách rời có viền sáng tiêu điểm, địa chỉ email nhận mã (`mquan@gmail.com`), đồng hồ đếm ngược (`00:27`) và liên kết **Quay lại đăng ký**. Khi bấm **Gửi lại mã**, hệ thống mở thông báo nổi `H4k-Floating-Toast-OtpResent` (*"Đã gửi lại mã xác nhận."*, tự đóng sau `2.200ms`); nếu nhập sai mã, luồng chuyển sang `07b-OTP-Register-Error` và bật hộp thoại **`M3b-Modal-OTPError`** với nút **Thử lại** (`Close overlay`, Hình 4.11).
-
-![Màn hình Xác nhận mã OTP đăng ký (07a-OTP-Register) với 6 ô nhập tách biệt, email nhận mã và đồng hồ đếm ngược gửi lại mã](anh/10-xac-nhan-otp-dang-ky-07a.png)
-
-*Hình 4.10. Màn hình Xác nhận mã OTP đăng ký (07a-OTP-Register) với 6 ô nhập tách biệt, email nhận mã và đồng hồ đếm ngược gửi lại mã.*
-
-![Thông báo nổi H4k-Floating-Toast-OtpResent khi yêu cầu gửi lại mã (trái) và hộp thoại báo lỗi M3b-Modal-OTPError kèm thao tác Close overlay (phải)](anh/11-toast-otp-h4k-va-loi-m3b.png)
-
-*Hình 4.11. Thông báo nổi H4k-Floating-Toast-OtpResent khi yêu cầu gửi lại mã (trái) và hộp thoại báo lỗi M3b-Modal-OTPError kèm thao tác Close overlay (phải).*
-
-Đối với luồng **Quên mật khẩu**, người dùng đi qua chuỗi ba bước tuần tự: nhập email tại **`08a-Forgot-Password`** → xác thực mã 6 số tại **`09-OTP-Recovery`** (có lối tắt **Đổi email** quay lại `08a`) → đặt mật khẩu mới tại **`10a-Reset-Password`** (Hình 4.12). Trong quá trình này, hai hộp thoại kết quả đảm bảo phản hồi rõ ràng: **`M3a-Modal-AccountNotFound`** báo khi email chưa tồn tại (nút **Thử lại** đóng lớp phủ) và **`M4b-Modal-ResetSuccess`** xác nhận đặt lại mật khẩu thành công kèm nút **Về đăng nhập** đưa về `05a-Login` (Hình 4.13).
-
-![Chuỗi ba bước khôi phục tài khoản: 08a-Forgot-Password (trái), 09-OTP-Recovery có dây nối quay về đổi email (giữa) và 10a-Reset-Password thiết lập mật khẩu mới (phải)](anh/12-luong-khoi-phuc-mat-khau-08a-09-10a.png)
-
-*Hình 4.12. Chuỗi ba bước khôi phục tài khoản: 08a-Forgot-Password (trái), 09-OTP-Recovery có dây nối quay về đổi email (giữa) và 10a-Reset-Password thiết lập mật khẩu mới (phải).*
-
-![Hộp thoại cảnh báo không tìm thấy tài khoản M3a-Modal-AccountNotFound (trái) và hộp thoại xác nhận hoàn tất M4b-Modal-ResetSuccess (phải)](anh/13-hop-thoai-m3a-va-m4b.png)
-
-*Hình 4.13. Hộp thoại cảnh báo không tìm thấy tài khoản M3a-Modal-AccountNotFound (trái) và hộp thoại xác nhận hoàn tất M4b-Modal-ResetSuccess (phải).*
-
-Ở bước hoàn tất đăng nhập hoặc xác nhận OTP đăng ký, hệ thống hiển thị màn hình trung gian **`11-Loading`** (Hình 4.14) với biểu tượng Rạp Nhà trong vòng xoay màu đỏ và tự động điều hướng (`After delay 700ms`) vào trang chủ Thành viên `01d-Home-Auth`, đồng thời vẫn giữ nút phụ **Quay lại đăng nhập** giúp người dùng chủ động thoát phiên chờ nếu cần. Bảng 4.2 tóm tắt các thông số tương tác chính của Cụm 1 và Cụm 2.
-
-![Màn hình trạng thái trung gian 11-Loading xử lý phiên tài khoản (tự động chuyển vào 01d-Home-Auth sau After delay 700ms, kèm dây nối Quay lại đăng nhập)](anh/14-man-hinh-cho-11-loading.png)
-
-*Hình 4.14. Màn hình trạng thái trung gian 11-Loading xử lý phiên tài khoản (tự động chuyển vào 01d-Home-Auth sau After delay 700ms, kèm dây nối Quay lại đăng nhập).*
-
-*Bảng 4.2. Tóm tắt thông số tương tác chính của Cụm 1 (Đầu trang) và Cụm 2 (Xác thực).*
-
-| Nhóm chức năng | Thành phần / Màn hình | Thao tác (Trigger) | Hành động & Hiệu ứng |
-| --- | --- | --- | --- |
-| Trình đơn Thể loại | `.site-header` (`Menu=Genres`), `O1a/O1b` | `On click` / `Mouse enter 200ms` / `leave 120ms` | Đổi biến thể (mũi tên `^` `#FF818A`), đóng qua `ClickCatcher` |
-| Tìm kiếm & Gợi ý | `.site-header` (`SearchTyping` → `Results`), `O2a/O2b` | `On click` → `After delay 500ms` | `Smart animate 160ms` → mở gợi ý → mở Chi tiết / Danh mục |
-| Trình đơn Avatar | `.site-header` (`Menu=Avatar`), `O3a/O3b` | `On click` | Mở 4 lối tắt tài khoản & nút **Đăng xuất** về Guest |
-| Chuyển ngữ `VI ↔ EN` | `IC5-Header-LangSwitch` + `IC9-AutoToast` | `On click` + `After delay 2200ms` | `Smart animate 180ms` → `21a–21c` / `*SwitchedVI` → ẩn Toast |
-| Nhập liệu tự động | `IC6-Input-Typing` (10v) | `On click` + `After delay 550ms` | `Empty → Typing → Filled` (mật khẩu có `Filled ↔ Visible`) |
-| Hộp thoại & OTP | `M3a`, `M3b`, `M4b`, `H4k` | `On click` / `After delay 2200ms` | `Open/Close overlay`, nút **Về đăng nhập** → `05a-Login` |
-| Màn hình chờ | `11-Loading` | `After delay 700ms` / `On click` | `Navigate to 01d-Home-Auth` / **Quay lại đăng nhập** → `05a` |
-
-## 4.4. Tương tác giao diện Trang chủ (Cụm 3)
-
-### 4.4.1. Tổng quan Trang chủ (Flow 1, Flow 3) và Banner phim nổi bật (01a–01f)
-
-Khu vực Trang chủ và Khám phá nằm trong `Cụm 3 · Trang chủ & Khám phá` gồm **27 khung màn hình** (706 nút tương tác, 736 phản hồi), phục vụ song song **Flow 1 · Khách** (`01a`–`01c`, `21b`, `01a-Home-Guest-SwitchedVI`) và **Flow 3 · Thành viên** (`01d`–`01f`, `21a`, `01d-Home-Auth-SwitchedVI`). Các màn hình trang chủ có kích thước `1475 × 3364px` (bản Thành viên `3363px`), cấu hình `Scroll overflow: Vertical` để người dùng cuộn dọc qua banner và sáu hàng phim bên dưới.
-
-Tại đầu trang, **Banner phim nổi bật** (`1475,2 × 544,03px`) xoay vòng khép kín ba tác phẩm tiêu điểm trên cả hai luồng Khách (`01a ↔ 01b ↔ 01c`) và Thành viên (`01d ↔ 01e ↔ 01f`): **Slide 1 – Tết ở Làng Địa Ngục** (nút **Chi tiết** mở `03j-Detail-TetOLangDiaNguc-Auth`, nút **Xem trailer** mở `M1b-Modal-Trailer-TetOLangDiaNguc`), **Slide 2 – Hai Phượng** (mở `03h`/`03i`) và **Slide 3 – Thám Tử Kiên: Kỳ Án Không Đầu** (mở `03a`/`03b`, Hình 4.15). Người dùng chuyển slide bằng hai nút mũi tên `< >` (`42 × 42px`, `On click → Smart animate, Ease out, 280ms`, Hình 4.16) hoặc ba chấm chỉ báo phía dưới (`Smart animate, Ease out, 250ms`), trong khi vị trí cụm nút **Chi tiết / Xem trailer** được giữ cố định xuyên suốt ba slide để không gây xô lệch bố cục.
-
-![Ba slide xoay vòng trên Banner Trang chủ Thành viên (01d Tết ở Làng Địa Ngục, 01e Hai Phượng, 01f Thám Tử Kiên) với vị trí cụm nút hành động giữ cố định](anh/15-ba-slide-banner-trang-chu.png)
-
-*Hình 4.15. Ba slide xoay vòng trên Banner Trang chủ Thành viên (01d Tết ở Làng Địa Ngục, 01e Hai Phượng, 01f Thám Tử Kiên) với vị trí cụm nút hành động giữ cố định.*
-
-![Cụm dây nối điều hướng trên Banner Trang chủ 01a (trên) và bảng thông số nút mũi tên lùi: On click → Navigate to 01c-Home-Guest-Slide3, Smart animate 280ms (dưới)](anh/16-banner-day-noi-va-smart-animate-280ms.png)
-
-*Hình 4.16. Cụm dây nối điều hướng trên Banner Trang chủ 01a (trên) và bảng thông số nút mũi tên lùi: On click → Navigate to 01c-Home-Guest-Slide3, Smart animate 280ms (dưới).*
-
-### 4.4.2. Sáu hàng phim cuộn ngang (.film-strip) và liên kết Xem tất cả
-
-Bên dưới banner là **6 hàng phim** phân nhóm rõ ràng gồm **Top 10 phim gần đây**, **Phim chiếu rạp**, **Phim Việt Nam**, **Phim Hàn Quốc**, **Rạp Nhà tuyển chọn** và **Điểm cao từ nhà phát hành**. Mỗi dải poster `.film-strip` (`1351,05 × 367,66px`) được gán thuộc tính `Scroll overflow: Horizontal` và `Scroll position: Scroll with parent` (Hình 4.17), kết hợp hai nút mũi tên tròn `44 × 44px` ở hai đầu hàng (`On click → Scroll to: Container, Animate, Ease out, 360ms`) giúp cuộn ngang mượt mà mà không làm vỡ lưới trang chủ. Tại góc phải tiêu đề hàng, liên kết **Xem tất cả →** kích hoạt `On click → Navigate to` mở danh mục tương ứng bằng hiệu ứng `Dissolve 220ms` (ví dụ hàng Top 10 dẫn tới `02d-Catalog-Top10-Guest`, Hình 4.18).
-
-![Cấu hình Scroll overflow: Horizontal và Scroll position: Scroll with parent trên dải poster .film-strip của hàng phim Trang chủ](anh/17-cuon-ngang-hang-phim-film-strip.png)
-
-*Hình 4.17. Cấu hình Scroll overflow: Horizontal và Scroll position: Scroll with parent trên dải poster .film-strip của hàng phim Trang chủ.*
-
-![Thông số Interaction details của liên kết Xem tất cả: On click → Navigate to 02d-Catalog-Top10-Guest (Dissolve, Ease out, 220ms)](anh/18-lien-ket-xem-tat-ca-220ms.png)
-
-*Hình 4.18. Thông số Interaction details của liên kết Xem tất cả: On click → Navigate to 02d-Catalog-Top10-Guest (Dissolve, Ease out, 220ms).*
-
-### 4.4.3. Ô xem nhanh phim (IC14, H1) và Nút Lên đầu trang (H3)
-
-Để người dùng đọc nhanh tóm tắt mà không phải rời trang chủ, thẻ phim được xây dựng bằng Component Set **`IC14-FilmCard-HoverPreview`** (4 biến thể theo `Role: Guest/Auth × State: Default/Preview`, Hình 4.19). Khi rê chuột vào thẻ (`Mouse enter`, trễ `250ms`), thẻ chuyển tại chỗ sang biến thể `Preview` (`Dissolve 150ms`) hiển thị tên phim, năm, thời lượng/số tập, điểm đánh giá, tóm tắt ngắn và thể loại mà không khóa thao tác cuộn trang; khi rời chuột (`Mouse leave 120ms`), thẻ tự thu về `Default`; nhấp trực tiếp mở Trang giới thiệu phim (`03a`/`03b`, `Dissolve 150ms`). Trường hợp mở dạng lớp phủ độc lập **`H1-Hover-FilmPreview`** (`312 × 182px`, Hình 4.20), hệ thống thiết lập `Mouse leave (Delay 220ms) → Close overlay` và `On click → Navigate to 03a (Dissolve 200ms)`.
-
-![Component Set IC14-FilmCard-HoverPreview (4 biến thể Guest/Auth × Default/Preview) cùng hệ thống dây nối tím chuyển trạng thái tại chỗ và dây mở chi tiết phim](anh/19-o-xem-nhanh-ic14.png)
-
-*Hình 4.19. Component Set IC14-FilmCard-HoverPreview (4 biến thể Guest/Auth × Default/Preview) cùng hệ thống dây nối tím chuyển trạng thái tại chỗ và dây mở chi tiết phim.*
-
-![Khung lớp phủ H1-Hover-FilmPreview cùng bảng thông số tự đóng (Mouse leave 220ms → Close overlay) và điều hướng chi tiết phim (Dissolve 200ms)](anh/20-lop-phu-xem-nhanh-h1.png)
-
-*Hình 4.20. Khung lớp phủ H1-Hover-FilmPreview cùng bảng thông số tự đóng (Mouse leave 220ms → Close overlay) và điều hướng chi tiết phim (Dissolve 200ms).*
-
-Do các trang danh sách và trang chủ có chiều cao lớn (`~3.363px`), nút nổi **`H3-Floating-BackToTop`** (`44 × 44px`, bo tròn, nền `#1E1C24` độ mờ `91%`, hiệu ứng mờ nền) được neo cố định ở góc dưới bên phải (`Scroll position: Fixed`, nhóm `FIXED`) trên toàn bộ các màn hình dài (minh họa tại `21a-Home-EN-Auth` ở Hình 4.21). Nhấp nút (`On click`) thực hiện `Scroll to: Container` cuộn mượt về đầu trang với hiệu ứng `Animate, Ease out, 400ms`.
-
-![Nút nổi H3-Floating-BackToTop neo cố định (Scroll position: Fixed) ở góc dưới phải màn hình 21a-Home-EN-Auth cùng thông số Scroll to: Container (400ms)](anh/21-nut-len-dau-trang-h3-400ms.png)
-
-*Hình 4.21. Nút nổi H3-Floating-BackToTop neo cố định (Scroll position: Fixed) ở góc dưới phải màn hình 21a-Home-EN-Auth cùng thông số Scroll to: Container (400ms).*
-
-## 4.5. Tương tác giao diện Trang Khám phá & Bộ lọc (Cụm 3)
-
-### 4.5.1. Hệ thống 6 bộ lọc đa điều kiện (IC7-Catalog-FilterDropdown – 24 biến thể)
-
-Nhóm màn hình Trang Khám phá nằm ở nửa dưới Cụm 3 gồm bảy trạng thái Khách (`02a`–`02g`) và bốn trạng thái Thành viên (`02h`–`02k`), tiếp nhận luồng từ thanh đầu trang (**Phim lẻ**, **Phim bộ**, **Thể loại**) và liên kết **Xem tất cả** trên trang chủ. Thanh bộ lọc ngang gồm sáu tiêu chí (**Loại phim**, **Thể loại**, **Năm phát hành**, **Quốc gia**, **Điểm đánh giá**, **Sắp xếp**) được chuẩn hóa bằng Component Set **`IC7-Catalog-FilterDropdown`** gồm **24 biến thể** (`6 tiêu chí × Open True/False × Auth True/False`, Hình 4.22), mô phỏng chuẩn kiểu `<select>` nền tối của trình duyệt (vòng tiêu điểm hồng san hô `#FF8B93`, khung thả xuống góc vuông `r = 0`, dòng đang chọn nền `#C8C8C8`).
-
-Khi người dùng nhấp mặt ô chọn `SelectFace` (`210 × 39px`), ô lọc chuyển sang `Open=True` bằng `Dissolve 120ms` (Hình 4.23); nhấp ra vùng ngoài vào `Dropdown-ClickCatcher` tự động đóng về `Open=False` (`120ms`); còn khi chọn một giá trị cụ thể (như **Điểm cao nhất**), hệ thống điều hướng trực tiếp sang màn hình kết quả đã lọc (`02b`/`02k`, `Dissolve 200ms`) mà không cần bấm nút xác nhận phụ.
-
-![Toàn bộ 24 biến thể của Component Set IC7-Catalog-FilterDropdown (6 tiêu chí × trạng thái Đóng/Mở × vai trò Khách/Thành viên) thiết kế theo chuẩn select nền tối](anh/22-bo-loc-da-dieu-kien-ic7-24-bien-the.png)
-
-*Hình 4.22. Toàn bộ 24 biến thể của Component Set IC7-Catalog-FilterDropdown (6 tiêu chí × trạng thái Đóng/Mở × vai trò Khách/Thành viên) thiết kế theo chuẩn select nền tối.*
-
-![Bảng thông số Interaction details trên SelectFace của bộ lọc Sắp xếp (Auth=True): On click → Change to Open=True (Dissolve, Ease out, 120ms)](anh/23-tuong-tac-mo-bo-loc-ic7-120ms.png)
-
-*Hình 4.23. Bảng thông số Interaction details trên SelectFace của bộ lọc Sắp xếp (Auth=True): On click → Change to Open=True (Dissolve, Ease out, 120ms).*
-
-### 4.5.2. Khóa quốc gia (02c), Thẻ điều kiện lọc (02b/02k) và Danh sách trống (02e)
-
-Ba trạng thái phản hồi đặc thù trên Trang Khám phá giúp người dùng luôn nắm rõ ngữ cảnh lọc đang áp dụng:
-
-- **Khóa phạm vi Quốc gia (`02c-Catalog-Vietnam-Guest`):** Khi đi từ hàng **Phim Việt Nam** (15 kết quả), ô lọc thứ tư ghi đè nhãn thành **Quốc gia · Cố định** với giá trị **Việt Nam** (Hình 4.24), không gắn dây nối chuyển hướng ra ngoài và ẩn thanh thẻ lọc để người dùng tập trung lọc bổ sung theo thể loại, loại phim hoặc năm phát hành.
-- **Thẻ điều kiện đang lọc (Filter Chips) và nút Xóa tất cả bộ lọc (`02b`, `02k`):** Khi bật đồng thời nhiều bộ lọc, thanh thẻ chip xuất hiện ngay dưới thanh lọc (như *Loại phim: Phim lẻ ×*, *Thể loại: Hành động ×*) kèm nút **Xóa tất cả bộ lọc** (Hình 4.25). Nhấp dấu `×` trên từng thẻ hoặc nút xóa tất cả đều kích hoạt `On click → Navigate to 02a/02h` (`Dissolve 200ms`) khôi phục danh mục đầy đủ.
-- **Trạng thái không có kết quả (`02e-Catalog-Empty-Guest`):** Khi tổ hợp lọc hoặc từ khóa không khớp phim nào, màn hình hiển thị rõ *Breadcrumb* **Trang chủ > Khám phá**, thông báo **Chưa tìm thấy phim** kèm gợi ý ngắn và nút **Khám phá tất cả phim →** (`On click → Navigate to 02a-Catalog-All-Guest, Dissolve 200ms`, Hình 4.26) để tránh cụt luồng. Bảng 4.3 tổng hợp đầy đủ các thông số tương tác của Cụm 3.
-
-![Trạng thái khóa phạm vi Quốc gia · Cố định (Việt Nam) trên màn hình 02c-Catalog-Vietnam-Guest](anh/24-quoc-gia-co-dinh-02c-vietnam.png)
-
-*Hình 4.24. Trạng thái khóa phạm vi Quốc gia · Cố định (Việt Nam) trên màn hình 02c-Catalog-Vietnam-Guest.*
-
-![Thông số gỡ thẻ lọc Thể loại: Hành động × trên 02b-Catalog-Filtered-Guest (Dissolve 200ms, trên) và màn hình danh mục đã lọc của Thành viên 02k-Catalog-Filtered-Auth (dưới)](anh/25-the-loc-chips-02b-va-02k.png)
-
-*Hình 4.25. Thông số gỡ thẻ lọc Thể loại: Hành động × trên 02b-Catalog-Filtered-Guest (Dissolve 200ms, trên) và màn hình danh mục đã lọc của Thành viên 02k-Catalog-Filtered-Auth (dưới).*
-
-![Màn hình danh sách trống 02e-Catalog-Empty-Guest đầy đủ đầu trang và Breadcrumb (trái) cùng thông số nút Khám phá tất cả phim → 02a (Dissolve 200ms, phải)](anh/26-danh-sach-trong-02e-va-thong-so.png)
-
-*Hình 4.26. Màn hình danh sách trống 02e-Catalog-Empty-Guest đầy đủ đầu trang và Breadcrumb (trái) cùng thông số nút Khám phá tất cả phim → 02a (Dissolve 200ms, phải).*
-
-*Bảng 4.3. Tóm tắt thông số tương tác và hiệu ứng chuyển cảnh chính của Cụm 3 (Mục 4.4 – 4.5).*
-
-| Nhóm chức năng | Thành phần / Màn hình | Thao tác (Trigger) | Hành động & Hiệu ứng |
-| --- | --- | --- | --- |
-| Banner Trang chủ | `01a–01f` (mũi tên `< >` & 3 chấm) | `On click` | `Navigate to` (`Smart animate 280ms` mũi tên / `250ms` chấm) |
-| Cuộn dọc Trang chủ | `01a–01f`, `21a–21b`, `*SwitchedVI` | Cuộn dọc | `Scroll overflow: Vertical` (`Scroll with parent`) |
-| 6 Hàng phim & Xem tất cả | `.film-strip`, mũi tên `44px`, **Xem tất cả** | Cuộn ngang / `On click` | `Overflow Horizontal`; `Scroll to 360ms`; `Navigate 220ms` |
-| Ô xem nhanh & Lớp phủ | `IC14` (4v), `H1-Hover-FilmPreview` | `Mouse enter 250ms` / `leave 120–220ms` / `On click` | `Change to` (`Dissolve 150ms`), `Close overlay`, mở `03a/03b` |
-| Nút Lên đầu trang | `H3-Floating-BackToTop` (nhóm `FIXED`) | `On click` | `Scroll position: Fixed`; `Scroll to: Container` (`400ms`) |
-| Bộ lọc 6 tiêu chí | `IC7-Catalog-FilterDropdown` (24v) | `On click` (`SelectFace` / `ClickCatcher` / `Opt`) | `Change to Open/Close` (`120ms`); `Navigate to 02b/02k` (`200ms`) |
-| Quốc gia cố định, Chips & Trống | `02c`, Chips `×` (`02b/02k`), `02e` | `On click` | Khóa **Việt Nam** (`02c`); `Navigate to 02a/02h` (`Dissolve 200ms`) |
-
-## 4.6. Tương tác Trang Giới thiệu phim, Đánh giá và Hộp thoại (Cụm 4)
-
-### 4.6.1. Tổng quan Flow 4, Phim lẻ và Phim bộ nhiều phần (03a–03j)
-
-`Cụm 4 · Chi tiết phim, Trình phát Video & Modals` là cụm có mật độ tương tác lớn nhất dự án với **38 khung màn hình/hộp thoại**, **845 nút tương tác** và **881 phản hồi**, gắn với **Flow 4 · Chi tiết & Xem phim** (khởi đầu tại `03b-Detail-Movie-Auth`). Nhóm trang Giới thiệu phim (`03a`–`03j`) bao phủ cả hai vai trò Khách/Thành viên cho phim lẻ (*Án Mạng Karaoke* `03a/03b/03g`, *Hai Phượng* `03h/03i`) lẫn phim bộ (*Tết ở Làng Địa Ngục* `03j` 12 tập, *Khi Cuộc Đời Cho Bạn Quả Quýt* `03c`–`03f` gồm nhiều phần).
-
-Tại vùng hành động chính, nút **Xem ngay** (hoặc **Xem tiếp · Tập 13 / Tập 1** với thành viên đã có tiến độ) kích hoạt `On click → Navigate to` sang trình phát tương ứng bằng `Dissolve 220ms` (ví dụ `03b → 04e`, Hình 4.27). Trên màn hình phim bộ **`03j-Detail-TetOLangDiaNguc-Auth`** (Hình 4.28), toàn bộ lưới 12 tập hiển thị trực quan cho phép bấm chọn trực tiếp tập phim (tập 1 mở `04h`, các tập giữa mở `04a`, tập 11–12 mở `04d` làm khung trình phát đại diện); đặc biệt vì *Tết ở Làng Địa Ngục* đang nằm trong danh sách theo dõi mặc định của tài khoản *Minh Quân*, nút **Theo dõi** trên `03j` khởi tạo ngay ở trạng thái đã lưu (**✓ Theo dõi**). Đối với phim bộ nhiều phần (*Khi Cuộc Đời Cho Bạn Quả Quýt*), thanh chọn phần cho phép chuyển trực tiếp qua lại giữa **Phần 1** (`03c`/`03f`, Tập 1–4) và **Phần 4** (`03d`/`03e`, Tập 13–16) ngay tại trang chi tiết (Hình 4.29).
-
-![Nút Xem ngay trên màn hình 03b-Detail-Movie-Auth điều hướng sang trình phát 04e-Watch-Movie-Paused-Auth (Dissolve, Ease out, 220ms)](anh/27-chi-tiet-03b-xem-ngay-220ms.png)
-
-*Hình 4.27. Nút Xem ngay trên màn hình 03b-Detail-Movie-Auth điều hướng sang trình phát 04e-Watch-Movie-Paused-Auth (Dissolve, Ease out, 220ms).*
-
-![Trang giới thiệu phim bộ 03j-Detail-TetOLangDiaNguc-Auth hiển thị nút ✓ Theo dõi ở trạng thái đã lưu mặc định và lưới chọn 12 tập phim](anh/28-chi-tiet-phim-bo-03j-tet-o-lang-dia-nguc.png)
-
-*Hình 4.28. Trang giới thiệu phim bộ 03j-Detail-TetOLangDiaNguc-Auth hiển thị nút ✓ Theo dõi ở trạng thái đã lưu mặc định và lưới chọn 12 tập phim.*
-
-![Tương tác chuyển đổi giữa Phần 1 (03f-Detail-Series-Part1-Auth, Tập 1–4, trái) và Phần 4 (03e-Detail-Series-Auth, Tập 13–16, phải) của phim bộ nhiều phần](anh/29-chuyen-phan-phim-bo-03f-va-03e.png)
-
-*Hình 4.29. Tương tác chuyển đổi giữa Phần 1 (03f-Detail-Series-Part1-Auth, Tập 1–4, trái) và Phần 4 (03e-Detail-Series-Auth, Tập 13–16, phải) của phim bộ nhiều phần.*
-
-### 4.6.2. Hộp thoại Trailer (M1/M1b), Phân nhánh Theo dõi (M2 và IC11)
-
-Các hành động phụ trợ trên trang giới thiệu phim xử lý chặt chẽ phản hồi theo vai trò người dùng:
-
-- **Mở hộp thoại Trailer (`M1-Modal-Trailer` và `M1b-Modal-Trailer-TetOLangDiaNguc`):** Khi nhấp nút **Trailer** hoặc khung **Trailer chính thức** trên trang chi tiết (`03a`/`03b` dùng `M1`, `03j` dùng `M1b`), hệ thống mở lớp phủ `Open overlay` (`Dissolve 150ms` trên `M1` và `180ms` trên `M1b`) với nền tối phủ mờ. Trong phạm vi bản mẫu prototype, hộp thoại trailer sử dụng mẫu phát *Trailer · Tết ở Làng Địa Ngục* làm đại diện; nút `×` và vùng ngoài thực hiện `Close overlay` đưa người dùng quay lại đúng vị trí đang đọc (Hình 4.30).
-- **Nút Theo dõi phân nhánh vai trò Khách (`M2`) và Thành viên (`IC11`):** Khi **Khách** bấm **Theo dõi** trên `03a`/`03c`/`03h`, lớp phủ **`M2-Modal-FollowSignIn`** mở ra (`Dissolve 150ms`, Hình 4.31) nhắc đăng nhập kèm nút **Đăng nhập ngay** dẫn tới `05a-Login` (`Dissolve 220ms`) và nút **Để sau** (`Close overlay`). Ngược lại, khi **Thành viên** bấm **Theo dõi**, Component Set **`IC11-Action-ToastBtn`** (4 biến thể Follow, Hình 4.32) đổi trạng thái ngay tại chỗ không tải lại trang: từ trạng thái mặc định (icon đánh dấu + **Theo dõi**) → **`AddedToast`** (chuyển sang **✓ Theo dõi** sắc hồng `#FF818A` trên nền `#302631`, viền `#84525D` khớp 100% thiết kế web, kèm Toast *"Đã thêm vào danh sách theo dõi."*) → sau `After delay 2.200ms` ổn định ở **`Following`** (`✓ Theo dõi`). Bấm thêm lần nữa chuyển sang **`RemovedToast`** (*"Đã bỏ theo dõi phim."*) rồi trở về **`Default`** sau `2.200ms`.
-
-![Nút Trailer trên 03b mở lớp phủ M1-Modal-Trailer bằng Open overlay (Dissolve 150ms, trái) và giao diện hộp thoại trailer M1 (phải)](anh/30-mo-trailer-03b-va-modal-m1.png)
-
-*Hình 4.30. Nút Trailer trên 03b mở lớp phủ M1-Modal-Trailer bằng Open overlay (Dissolve 150ms, trái) và giao diện hộp thoại trailer M1 (phải).*
-
-![Nút Theo dõi trên bản Khách 03a mở hộp thoại yêu cầu đăng nhập M2-Modal-FollowSignIn (Dissolve 150ms, trái) và chi tiết hộp thoại M2 (phải)](anh/31-theo-doi-khach-03a-va-modal-m2.png)
-
-*Hình 4.31. Nút Theo dõi trên bản Khách 03a mở hộp thoại yêu cầu đăng nhập M2-Modal-FollowSignIn (Dissolve 150ms, trái) và chi tiết hộp thoại M2 (phải).*
-
-![Component Set IC11-Action-ToastBtn sau khi chuẩn hóa trạng thái đã theo dõi thành biểu tượng dấu tích ✓ Theo dõi (trên) cùng mạng dây tím chuyển trạng thái kèm After delay 2.200ms (dưới)](anh/32-nut-theo-doi-ic11-cap-nhat.png)
-
-*Hình 4.32. Component Set IC11-Action-ToastBtn sau khi chuẩn hóa trạng thái đã theo dõi thành biểu tượng dấu tích ✓ Theo dõi (trên) cùng mạng dây tím chuyển trạng thái kèm After delay 2.200ms (dưới).*
-
-### 4.6.3. Khu vực Đánh giá, Chấm sao (IC4, IC8) và Phim cùng thể loại
-
-Ở phần **Đánh giá & Bình luận**, khách vãng lai vẫn đọc và lọc được nhận xét, đồng thời thấy nút **Đăng nhập** dẫn sang `05a-Login`. Với thành viên, bộ chọn điểm **`IC4-Review-StarRating`** gồm **6 biến thể** (*Chưa chọn* và *1–5 sao*, kết nối bằng 25 dây tím) cho phép nhấp chọn bất kỳ mức sao nào với phản hồi đổi màu vàng tức thời (Hình 4.33, trái). Hai ô lọc số sao và sắp xếp bình luận dùng chung Component Set **`IC8-Inline-SelectDropdown`** (`ReviewStars`, `ReviewSort`, kết hợp lớp phủ `O6b`/`O6c`). Sau khi chọn sao, nhập nội dung và nhấp **Gửi đánh giá**, luồng chuyển sang màn hình đã cập nhật điểm trung bình và hiển thị nhận xét mới của *Minh Quân* (`03b → 03g`, `Dissolve 220ms`, điểm tăng từ `4,5` lên `4,7`, Hình 4.33, phải) kèm thông báo nổi `H4d`. Cuối trang, hàng **Phim cùng thể loại** giữ cùng cơ chế cuộn ngang (`Scroll to`) và liên kết **Xem tất cả**.
-
-![Bộ chọn 6 trạng thái sao IC4-Review-StarRating với 25 dây nối tím (trái) và luồng gửi đánh giá từ 03b sang 03g cập nhật điểm 4,7 kèm nhận xét mới của Minh Quân (phải)](anh/33-chon-sao-ic4-va-gui-danh-gia-03b-03g.png)
-
-*Hình 4.33. Bộ chọn 6 trạng thái sao IC4-Review-StarRating với 25 dây nối tím (trái) và luồng gửi đánh giá từ 03b sang 03g cập nhật điểm 4,7 kèm nhận xét mới của Minh Quân (phải).*
-
-## 4.7. Tương tác Trang Xem phim và Trình phát mô phỏng (Cụm 4)
-
-### 4.7.1. Điều khiển phát/tạm dừng, Tua ±10 giây (IC10) và Âm lượng (IC12)
-
-Nhóm màn hình Xem phim (`04a`–`04n`) mô phỏng đầy đủ các tình huống vận hành của trình phát video cho cả phim bộ (*Khi Cuộc Đời Cho Bạn Quả Quýt* `04a/04b/04d/04h`), phim lẻ (*Án Mạng Karaoke* `04c/04e/04f/04i/04g`) và nhánh *Hai Phượng* (`04j`–`04n`). Khi người dùng nhấp nút phát lớn ở giữa khung hình hoặc nút phát/tạm dừng ở góc dưới trái thanh điều khiển (`On click`), màn hình chuyển đổi hai chiều giữa trạng thái tạm dừng và đang phát bằng `Dissolve 150ms` (ví dụ `04a ↔ 04b`, Hình 4.34). Phía dưới khung phát bố trí nút **Trailer** (mở `M1`), nút **Tập trước / Tập tiếp theo** và lưới chuyển tập (`04a → 04h` Tập 1, `04a → 04d` Tập 14), cùng đường dẫn *Breadcrumb* quay về trang giới thiệu phim.
-
-![Tương tác nút phát trên trang xem phim 04a-Watch-Paused-Auth chuyển sang trạng thái đang phát 04b-Watch-Playing-Auth (Dissolve, Ease out, 150ms)](anh/34-phat-tam-dung-04a-04b-150ms.png)
-
-*Hình 4.34. Tương tác nút phát trên trang xem phim 04a-Watch-Paused-Auth chuyển sang trạng thái đang phát 04b-Watch-Playing-Auth (Dissolve, Ease out, 150ms).*
-
-Các tương tác vi mô trên thanh điều khiển trình phát được tách thành hai Component Set độc lập để hoạt động mượt mà ngay trong khung phát:
-
-- **Thanh công cụ trình phát (`IC10-Player-Controls`, 14 biến thể, Hình 4.35):** Hỗ trợ tua lùi/tới 10 giây bằng **cả thao tác nhấp chuột (`On click`) lẫn phím tắt bàn phím (`Key ←` / `Key →`)**, hiển thị chỉ báo `-10s` / `+10s` (`Dissolve 120ms`) và tự động trở về trạng thái chờ sau `After delay 700ms` (`Dissolve 150ms`). Nút bánh răng mở bảng **Cài đặt trình phát** (`SettingsOpen`) phân nhánh ba danh mục con gồm **Phụ đề** (`SettingsSubtitles`), **Chất lượng** (`SettingsQuality`) và **Thuyết minh** (`SettingsDub`), tự động đóng khi nhấp vào vùng nền `HUD-ClickCatcher`.
-- **Thanh âm lượng và tắt tiếng (`IC12-Player-Volume`, 4 biến thể, Hình 4.36):** Mô phỏng bốn mức âm lượng `100%`, `65%`, `30%` và `0% (Muted)`. Người dùng có thể nhấp trực tiếp trên bốn vùng thanh trượt để chỉnh âm lượng hoặc bấm biểu tượng Loa / nhấn phím tắt **`M`** để bật–tắt tiếng tức thì (nút loa đổi nền đỏ dịu kèm biểu tượng `×`) bằng hiệu ứng `Smart animate 160ms`.
-
-![Toàn bộ 14 biến thể của Component Set IC10-Player-Controls gồm trạng thái chờ, phản hồi tua ±10 giây và các nhánh menu Cài đặt (Phụ đề, Chất lượng, Thuyết minh)](anh/35-thanh-dieu-khien-trinh-phat-ic10.png)
-
-*Hình 4.35. Toàn bộ 14 biến thể của Component Set IC10-Player-Controls gồm trạng thái chờ, phản hồi tua ±10 giây và các nhánh menu Cài đặt (Phụ đề, Chất lượng, Thuyết minh).*
-
-![Component Set IC12-Player-Volume gồm 4 mức âm lượng (100%, 65%, 30%, Muted) với dây tím chuyển mức thanh trượt và phím tắt M (Smart animate 160ms)](anh/36-thanh-am-luong-ic12-phim-m.png)
-
-*Hình 4.36. Component Set IC12-Player-Volume gồm 4 mức âm lượng (100%, 65%, 30%, Muted) với dây tím chuyển mức thanh trượt và phím tắt M (Smart animate 160ms).*
-
-### 4.7.2. Phóng toàn màn hình và Thoát an toàn theo ngữ cảnh (Hit-Fullscreen và Esc)
-
-Để xử lý trọn vẹn việc phóng to và thoát toàn màn hình mà không bị mất ngữ cảnh phim đang mở (kể cả khi người dùng vừa mở menu Cài đặt hay vừa tua ±10s trong `IC10`), nút Toàn màn hình được tách khỏi `IC10` thành vùng bấm **`Hit-Fullscreen`** (`34 × 33px`) đặt phủ trên cả 14 màn hình xem phim (`04a`–`04n`). Khi nhấp `Hit-Fullscreen`, trình phát phóng to bằng `Smart animate 250ms` sang màn hình toàn màn hình tương ứng: nhánh phim chung chuyển tới `04g-Watch-Fullscreen` (Hình 4.37), còn nhánh *Hai Phượng* (`04j`–`04m`) chuyển riêng tới `04n-Watch-HaiPhuong-Fullscreen` (Hình 4.39). Khi ở chế độ toàn màn hình, cả thao tác nhấn phím **`Esc`** lẫn nhấp nút thu nhỏ góc dưới phải đều gọi hành động **`Back`** (Hình 4.38), đảm bảo quay trở lại chính xác khung xem phim nguồn trước đó. Bảng 4.4 tổng hợp đầy đủ thông số tương tác của Cụm 4.
-
-![Vùng bấm Hit-Fullscreen trên 04a-Watch-Paused-Auth phóng sang chế độ toàn màn hình 04g-Watch-Fullscreen (Smart animate, Ease out, 250ms)](anh/37-toan-man-hinh-hit-fullscreen-04a-04g.png)
-
-*Hình 4.37. Vùng bấm Hit-Fullscreen trên 04a-Watch-Paused-Auth phóng sang chế độ toàn màn hình 04g-Watch-Fullscreen (Smart animate, Ease out, 250ms).*
-
-![Hai cách thoát chế độ toàn màn hình an toàn về đúng khung nguồn trên 04g-Watch-Fullscreen: nhấn phím tắt Esc → Back (trên) hoặc nhấp nút thu nhỏ → Back (dưới)](anh/38-thoat-toan-man-hinh-esc-va-nut-thu-nho.png)
-
-*Hình 4.38. Hai cách thoát chế độ toàn màn hình an toàn về đúng khung nguồn trên 04g-Watch-Fullscreen: nhấn phím tắt Esc → Back (trên) hoặc nhấp nút thu nhỏ → Back (dưới).*
-
-![Nhánh xem phim và toàn màn hình riêng biệt của Hai Phượng: 04l-Watch-HaiPhuong-Paused-Auth (trái) phóng sang 04n-Watch-HaiPhuong-Fullscreen (phải)](anh/39-nhanh-xem-va-toan-man-hinh-hai-phuong-04l-04n.png)
-
-*Hình 4.39. Nhánh xem phim và toàn màn hình riêng biệt của Hai Phượng: 04l-Watch-HaiPhuong-Paused-Auth (trái) phóng sang 04n-Watch-HaiPhuong-Fullscreen (phải).*
-
-*Bảng 4.4. Tóm tắt thông số tương tác chính của Cụm 4 (Trang Giới thiệu phim và Trình phát).*
-
-| Nhóm chức năng | Thành phần / Màn hình | Thao tác (Trigger) | Hành động & Hiệu ứng |
-| --- | --- | --- | --- |
-| Mở trình phát & Chuyển phần | `03a–03j` (**Xem ngay**, **Phần 1/4**) | `On click` | `Navigate to 04a/04c/04e/04l`, `03f ↔ 03e` (`Dissolve 220ms`) |
-| Hộp thoại Trailer | `M1-Modal-Trailer` / `M1b` | `On click` | `Open overlay` (`Dissolve 150ms` / `180ms`), `Close overlay` |
-| Theo dõi (Khách / Thành viên) | `M2` (Khách) / `IC11` (Thành viên) | `On click`, `After delay 2200ms` | `Open overlay M2` (`150ms`) → `05a`; `IC11` `✓ Theo dõi` (`150/250ms`) |
-| Đánh giá & Chấm sao | `IC4` (6v), `IC8` (Review), `03b → 03g` | `On click` | `Change to` tức thời (25 dây); `Navigate to 03g` (`Dissolve 220ms`) |
-| Phát / Tạm dừng | `04a ↔ 04b`, `04c ↔ 04f`, `04l ↔ 04m` | `On click` | `Navigate to` (`Dissolve, Ease out, 150ms`) |
-| Tua ±10s & Cài đặt trình phát | `IC10-Player-Controls` (14v) | `On click`, `Key ←/→`, `After delay 700ms` | `Dissolve 120ms` khi tua → `150ms` về chờ; menu 3 mục cài đặt |
-| Âm lượng & Tắt tiếng | `IC12-Player-Volume` (4v) | `On click`, `Key M` | `Change to` (`Smart animate 160ms`, 4 mức `100/65/30/0%`) |
-| Toàn màn hình & Lên đầu trang | `Hit-Fullscreen`, `04g/04n`, `H3` | `On click`, `Key Esc` | `Smart animate 250ms` → `04g/04n`; `Esc`/nút thu nhỏ → `Back`; `Scroll to 400ms` |
-
-## 4.8. Tương tác giao diện Khu vực Quản lý Tài khoản (Cụm 5)
-
-### 4.8.1. Tương tác tổng thể Cụm Tài khoản (Flow 5)
-
-Khu vực Quản lý Tài khoản được tổ chức trong `Cụm 5 · Quản lý tài khoản & Thông báo Toast` trên Figma với tổng cộng 26 khung màn hình và thành phần phản hồi (276 nút tương tác và 291 liên kết/phản hồi), gắn với điểm bắt đầu **Flow 5 · Quản lý Tài khoản** tại màn hình `12a-Profile-View`. Cụm này mô phỏng trọn vẹn trải nghiệm hậu đăng nhập của thành viên, bao gồm bốn chức năng cốt lõi: **Trang cá nhân** (`12a`, `12b`), **Lịch sử xem** (`13a`–`13d`), **Theo dõi** (`14a`, `14b`), **Cài đặt** (`15`, `15-SwitchedVI`, `21c`) cùng hệ thống 11 thông báo nổi dạng *Toast* (`H4a`–`H4k`) dùng chung cho toàn bộ website (Hình 4.40 và Hình 4.41).
-
-![Tổng quan Cụm 5 – Quản lý tài khoản và Thông báo Toast (phần 1: các màn hình chính 12a, 12b, 13a, 14a, 14b, 15 và dãy thông báo H4a–H4k)](anh/40-tong-quan-cum-5-phan-1.png)
-
-*Hình 4.40. Tổng quan Cụm 5 – Quản lý tài khoản và Thông báo Toast (phần 1: các màn hình chính 12a, 12b, 13a, 14a, 14b, 15 và dãy thông báo H4a–H4k).*
-
-![Tổng quan Cụm 5 (phần 2: các màn hình bộ lọc, trạng thái trống của Lịch sử xem, mẫu hover H2 và các biến thể chuyển ngữ của trang Cài đặt)](anh/41-tong-quan-cum-5-phan-2.png)
-
-*Hình 4.41. Tổng quan Cụm 5 (phần 2: các màn hình bộ lọc, trạng thái trống của Lịch sử xem, mẫu hover H2 và các biến thể chuyển ngữ của trang Cài đặt).*
-
-Về mặt điều hướng tổng thể, cả bốn trang trong khu vực tài khoản đều chia sẻ chung một thanh điều hướng cột trái cố định gồm các mục **Trang cá nhân**, **Lịch sử xem**, **Theo dõi** và **Cài đặt** (Hình 4.42). Khi người dùng nhấp chọn (`On click`) bất kỳ mục nào, giao diện chuyển đổi tức thời sang trang đích tương ứng bằng hiệu ứng `Dissolve` mượt mà, đồng thời làm nổi bật mục đang hoạt động để người dùng luôn nhận biết vị trí hiện tại. Bên trên tiêu đề mỗi trang đều có đường dẫn phân cấp (*Breadcrumb*) **Trang chủ > Tài khoản**, cho phép quay trực tiếp về `01d-Home-Auth` mà không làm gián đoạn mạch thao tác.
-
-![Luồng điều hướng tổng thể Flow 5 – Quản lý Tài khoản từ thanh menu cột trái của màn hình Trang cá nhân (12a-Profile-View)](anh/42-luong-dieu-huong-flow-5.png)
-
-*Hình 4.42. Luồng điều hướng tổng thể Flow 5 – Quản lý Tài khoản từ thanh menu cột trái của màn hình Trang cá nhân (12a-Profile-View).*
-
-### 4.8.2. Trang Cá nhân (12a-Profile-View ↔ 12b-Profile-Edit)
-
-Tại màn hình **Trang cá nhân**, trạng thái mặc định `12a-Profile-View` hiển thị thông tin tài khoản (tên hiển thị, email, ngày tham gia) ở chế độ chỉ đọc nhằm tránh thao tác sửa nhầm khi người dùng chỉ muốn kiểm tra hồ sơ. Khi nhấp vào nút **Chỉnh sửa** (`On click`), giao diện chuyển sang trạng thái `12b-Profile-Edit`, mở ô nhập liệu ngay tại chỗ cho trường **Tên hiển thị** mà không cần bật hộp thoại tách rời hay tải lại toàn trang (Hình 4.43). Trong chế độ chỉnh sửa, người dùng nhấp **Hủy** để quay về `12a-Profile-View` giữ nguyên thông tin cũ, hoặc nhấp **Lưu thay đổi** để xác nhận cập nhật, quay lại chế độ xem đồng thời kích hoạt thông báo nổi `H4c-Floating-Toast-ProfileUpdated` (*"Đã cập nhật thông tin."*).
-
-![Tương tác chuyển đổi hai chiều giữa chế độ xem (12a-Profile-View) và chế độ chỉnh sửa tại chỗ (12b-Profile-Edit) trên trang Cá nhân](anh/43-trang-ca-nhan-12a-12b.png)
-
-*Hình 4.43. Tương tác chuyển đổi hai chiều giữa chế độ xem (12a-Profile-View) và chế độ chỉnh sửa tại chỗ (12b-Profile-Edit) trên trang Cá nhân.*
-
-### 4.8.3. Trang Lịch sử xem (13a, 13c, 13d, 13b và IC13-History-Board)
-
-Trang **Lịch sử xem** giúp thành viên theo dõi tiến độ các bộ phim đã mở trong trình phát và quản lý danh sách theo từng mục. Ở thanh công cụ phía trên, người dùng nhấp chuyển đổi qua lại giữa ba bộ lọc trạng thái là **Tất cả** (`13a-History`), **Đang xem** (`13c-History-Filter-Watching`) và **Đã xem xong** (`13d-History-Filter-Completed`, Hình 4.44). Nút lọc đang được chọn luôn hiển thị kèm biểu tượng dấu tích (**✓**) bên cạnh màu nền nhấn, giúp tăng khả năng phân biệt trạng thái thay vì chỉ dựa vào độ tương phản màu sắc.
-
-![Luồng tương tác chuyển đổi 3 trạng thái bộ lọc (Tất cả, Đang xem, Đã xem xong) và màn hình trạng thái trống (13b-History-Empty) trên trang Lịch sử xem](anh/44-bo-loc-lich-su-xem-13a-13d.png)
-
-*Hình 4.44. Luồng tương tác chuyển đổi 3 trạng thái bộ lọc (Tất cả, Đang xem, Đã xem xong) và màn hình trạng thái trống (13b-History-Empty) trên trang Lịch sử xem.*
-
-Danh sách phim trên `13a-History` được xây dựng bằng Component Set **`IC13-History-Board`** gồm **19 biến thể** (7 tập con khác rỗng của 3 tựa phim kết hợp với trạng thái rê chuột từng hàng, Hình 4.45). Khi rê chuột (`Mouse enter`) vào bất kỳ hàng phim nào, kích thước thẻ được giữ cố định (`937×102px`), viền thẻ sáng nhẹ (`#51414F`) và xuất hiện nút biểu tượng **Thùng rác** nền tối viền mảnh (`#18171D` / `#3C3744`, biểu tượng trắng) đặt tách biệt hoàn toàn bên ngoài mép phải của thẻ; khi rời chuột (`Mouse leave`, độ trễ `40ms`), nút xóa tự động thu gọn bằng `Dissolve 120ms` (Hình 4.46). Cách tách nút xóa ra ngoài mép phải giúp hạn chế tối đa tình trạng bấm nhầm vào nút **Xem tiếp** hoặc **Mở lại** nằm sát cạnh phải trong thẻ.
-
-Khi nhấp vào nút Thùng rác (`On click`), chỉ riêng hàng phim tương ứng bị loại bỏ, các hàng dưới trượt lên mượt bằng `Smart animate 200ms` (`Ease out`) đồng thời bộ đếm tự động cập nhật giảm (`3 → 2 → 1`). Khi xóa đến mục cuối cùng, luồng tự động điều hướng sang màn hình trạng thái trống `13b-History-Empty` có nút **Khám phá phim** dẫn về `02a`. Nút **Xem tiếp** hoặc **Mở lại** trên từng hàng mở thẳng đúng trình phát của phim tương ứng (`04e`, `04a`, `04l`).
-
-![Mạng dây tương tác chuyển trạng thái rê chuột và xóa từng mục bên trong Component Set IC13-History-Board (19 biến thể)](anh/45-bang-lich-su-ic13-day-tuong-tac.png)
-
-*Hình 4.45. Mạng dây tương tác chuyển trạng thái rê chuột và xóa từng mục bên trong Component Set IC13-History-Board (19 biến thể).*
-
-![Thông số Interaction details của IC13-History-Board: xóa mục (On click → Smart animate 200ms, trái) và rời chuột (Mouse leave 40ms → Dissolve 120ms, phải)](anh/46-thong-so-tuong-tac-ic13.png)
-
-*Hình 4.46. Thông số Interaction details của IC13-History-Board: xóa mục (On click → Smart animate 200ms, trái) và rời chuột (Mouse leave 40ms → Dissolve 120ms, phải).*
-
-### 4.8.4. Trang Theo dõi (14a, 14b, IC15-Watchlist-Board, IC1 và IC8)
-
-Trang **Theo dõi** (`14a-Watchlist`) lưu giữ bốn tựa phim mà thành viên đánh dấu để xem sau (*Thám Tử Kiên*, *Mai*, *Tết ở Làng Địa Ngục*, *Tears of Steel*). Ở góc trên phải, bộ chọn sắp xếp (`IC8` – biến thể `WatchlistSort`) mô phỏng chuẩn thẻ `<select>` nền tối của trình duyệt (vòng tiêu điểm hồng san hô `#FF8B93`, khung thả xuống góc vuông `r = 0`, mục đang chọn `#C8C8C8`). Nhấp trực tiếp vào poster hoặc tiêu đề thẻ dẫn thẳng tới đúng Trang giới thiệu phim tương ứng (`03b`, `03e`, `03i`, `03j`, Hình 4.47).
-
-![Luồng tương tác từ các thẻ phim trên trang Theo dõi (14a-Watchlist) sang trang Chi tiết phim và nút Khám phá phim trên trạng thái trống (14b-Watchlist-Empty)](anh/47-trang-theo-doi-14a-14b.png)
-
-*Hình 4.47. Luồng tương tác từ các thẻ phim trên trang Theo dõi (14a-Watchlist) sang trang Chi tiết phim và nút Khám phá phim trên trạng thái trống (14b-Watchlist-Empty).*
-
-Lưới bốn thẻ phim sử dụng Component Set **`IC15-Watchlist-Board`** gồm **15 biến thể** (toàn bộ 2⁴ − 1 = 15 tập con khác rỗng của 4 phim) kết hợp nút bỏ theo dõi **`IC1-Watchlist-RemoveBtn`** (Hình 4.48). Khi rê chuột (`While hovering`) vào nút `×` ở góc trên phải poster, nền nút chuyển sang đỏ đặc (`#D92F41`, `Dissolve 140ms`) cảnh báo thao tác xóa. Khi nhấp (`On click`), chỉ riêng tựa phim đó bị gỡ khỏi lưới theo bất kỳ thứ tự nào; các thẻ còn lại tự dồn mượt sang trái bằng `Smart animate 220ms` kèm cập nhật bộ đếm (`4 → 3 → 2 → 1`), và khi xóa hết phim cuối hệ thống tự chuyển sang `14b-Watchlist-Empty`.
-
-![Component Set IC15-Watchlist-Board (15 biến thể xóa theo mọi thứ tự, trái) kết hợp nút bỏ theo dõi IC1-Watchlist-RemoveBtn đổi nền đỏ khi rê chuột (phải)](anh/48-luoi-theo-doi-ic15-va-nut-xoa-ic1.png)
-
-*Hình 4.48. Component Set IC15-Watchlist-Board (15 biến thể xóa theo mọi thứ tự, trái) kết hợp nút bỏ theo dõi IC1-Watchlist-RemoveBtn đổi nền đỏ khi rê chuột (phải).*
-
-### 4.8.5. Trang Cài đặt (15, 15-SwitchedVI, 21c) và Hệ thống Thông báo Toast (H4a–H4k)
-
-Trang **Cài đặt** tập trung các tùy chỉnh về ngôn ngữ, trình phát, thông báo và bảo mật tài khoản. Khi chuyển đổi ngôn ngữ hai chiều (`VI ↔ EN`) bằng nút `VI | EN` trên đầu trang hoặc bộ chọn **Ngôn ngữ hiển thị** trong trang Cài đặt (Hình 4.49), chiều `15-Settings → 21c-Settings-EN-Auth` tự bật `IC9-AutoToast` (*"Switched to English."*), còn chiều ngược lại `21c-Settings-EN-Auth → 15-Settings-SwitchedVI` điều hướng sang màn hình đích riêng để hiển thị *"Đã chuyển sang Tiếng Việt."* ghim góc dưới phải (tự ẩn sau `2.200ms`) mà không làm `15-Settings` mặc định tự bật thông báo nhầm.
-
-![Luồng chuyển đổi ngôn ngữ hai chiều giữa 15-Settings, 21c-Settings-EN-Auth và 15-Settings-SwitchedVI kèm phản hồi Toast cố định góc dưới phải](anh/49-cai-dat-chuyen-ngu-15-21c-switchedvi.png)
-
-*Hình 4.49. Luồng chuyển đổi ngôn ngữ hai chiều giữa 15-Settings, 21c-Settings-EN-Auth và 15-Settings-SwitchedVI kèm phản hồi Toast cố định góc dưới phải.*
-
-Các điều khiển trong trang Cài đặt gồm: ba công tắc gạt **`IC3-Settings-Toggle`** (`Off ↔ On`, `Smart animate 160ms`), ba bộ chọn thả xuống **`IC8-Inline-SelectDropdown`** (14 biến thể chuẩn `<select>` nền tối, Hình 4.50) và nút **Đổi mật khẩu** dùng nhánh `SavePassword` của **`IC11-Action-ToastBtn`** (hiện xác nhận *"Đã lưu mật khẩu mới."* rồi tự hồi về trạng thái chờ sau `After delay 2200ms → Dissolve 250ms`, Hình 4.51). Toàn bộ hệ thống dùng chung **11 thanh thông báo nổi (`H4a`–`H4k`)** thống nhất cơ chế tự đóng `After delay 2200ms → Close overlay` cho mọi tác vụ quan trọng (Hình 4.52).
-
-![Thành phần công tắc gạt IC3-Settings-Toggle (trái) và nhóm bộ chọn thả xuống IC8-Inline-SelectDropdown trên trang Cài đặt (phải)](anh/50-cong-tac-ic3-va-dropdown-ic8.png)
-
-*Hình 4.50. Thành phần công tắc gạt IC3-Settings-Toggle (trái) và nhóm bộ chọn thả xuống IC8-Inline-SelectDropdown trên trang Cài đặt (phải).*
-
-![Nút đổi mật khẩu IC11-Action-ToastBtn kèm trạng thái xác nhận (trái) và bảng thông số tự hồi trạng thái After delay 2200ms → Dissolve 250ms (phải)](anh/51-doi-mat-khau-ic11-va-after-delay.png)
-
-*Hình 4.51. Nút đổi mật khẩu IC11-Action-ToastBtn kèm trạng thái xác nhận (trái) và bảng thông số tự hồi trạng thái After delay 2200ms → Dissolve 250ms (phải).*
-
-![Hệ thống 11 thông báo nổi H4a–H4k (trái) và bảng thông số tự đóng After delay 2200ms → Close overlay (phải)](anh/52-he-thong-11-toast-h4a-h4k.png)
-
-*Hình 4.52. Hệ thống 11 thông báo nổi H4a–H4k (trái) và bảng thông số tự đóng After delay 2200ms → Close overlay (phải).*
-
-## 4.9. Tương tác Chân trang và Các trang Thông tin – Hỗ trợ (Cụm 6)
-
-### 4.9.1. Chân trang (.site-footer) và Trang Không tìm thấy 404 (20a/20b)
-
-`Cụm 6 · Chân trang & Trang thông tin tĩnh` gồm 11 khung màn hình/hộp thoại và thành phần toàn cục **`.site-footer`** (222 nút tương tác, 232 phản hồi, Hình 4.53). Thành phần `.site-footer` có **4 biến thể** (`Guest/Auth × VI/EN`) bảo toàn đúng vai trò đăng nhập và ngôn ngữ khi đi tới năm liên kết hỗ trợ nhanh (**Giới thiệu**, **Liên hệ**, **Hướng dẫn sử dụng**, **Câu hỏi thường gặp**, **Điều khoản**). Khi gặp đường dẫn không hợp lệ, trang lỗi **404** (`20a-NotFound-404-Auth` / `20b-NotFound-404-Guest`) cung cấp nút **Về trang chủ** đưa đúng về `01d-Home-Auth` hoặc `01a-Home-Guest`.
-
-![Tương tác tổng thể Cụm 6 gồm 4 biến thể chân trang .site-footer, 5 trang thông tin hỗ trợ (16a–19b), hộp thoại M4a và trang lỗi 404 (20a/20b)](anh/53-tong-quan-cum-6-footer-404.png)
-
-*Hình 4.53. Tương tác tổng thể Cụm 6 gồm 4 biến thể chân trang .site-footer, 5 trang thông tin hỗ trợ (16a–19b), hộp thoại M4a và trang lỗi 404 (20a/20b).*
-
-### 4.9.2. Giới thiệu & Liên hệ (16a/16b) và Điều khoản sử dụng (19a/19b)
-
-Trang **Giới thiệu & Liên hệ** (`16a/16b`) tích hợp biểu mẫu gửi phản hồi mở hộp thoại **`M4a-Modal-FeedbackSuccess`** (*"Đã gửi phản hồi thành công"*, `Open overlay` kèm nền tối phủ mờ, đóng qua nút **Đóng** hoặc bấm ngoài), cùng hai lối tắt cột phải sang **Hướng dẫn sử dụng** (`17a/17b`) và **Câu hỏi thường gặp** (`18a/18b`). Trang **Điều khoản sử dụng** (`19a/19b`) đặt *Breadcrumb* **Trang chủ** ở đầu trang và liên kết **Liên hệ nhóm** ở cuối trang quay về `16a/16b`, tạo mạng điều hướng chéo khép kín (Hình 4.54).
-
-![Luồng gửi phản hồi mở hộp thoại M4a-Modal-FeedbackSuccess trên trang Giới thiệu & Liên hệ (16a) cùng các liên kết điều hướng chéo sang 17a, 18a và 19a](anh/54-gioi-thieu-lien-he-16a-m4a-dieu-khoan.png)
-
-*Hình 4.54. Luồng gửi phản hồi mở hộp thoại M4a-Modal-FeedbackSuccess trên trang Giới thiệu & Liên hệ (16a) cùng các liên kết điều hướng chéo sang 17a, 18a và 19a.*
-
-### 4.9.3. Hướng dẫn sử dụng (17a/17b) và Cơ chế bảo vệ tuyến (Route Guard)
-
-Trang **Hướng dẫn sử dụng** bố trí nút **Khám phá Trang chủ** (`01d`/`01a`), liên kết hai chiều với `16a` và `18a` (Hình 4.55) cùng **6 thẻ tác vụ nhanh** (*Tìm phim theo tên*, *Lọc danh mục*, *Dùng trình phát*, *Lưu phim để xem sau*, *Tiếp tục xem dở*, *Đổi ngôn ngữ*). Đặc biệt, **cơ chế bảo vệ tuyến** (*Route Guard*) được thể hiện trực quan giữa hai vai trò ở Hình 4.56: ở bản **Thành viên (`17a`)**, cả sáu thẻ dẫn thẳng tới màn hình đích (`14a`, `13a`, `15`...); còn ở bản **Khách (`17b`)**, ba thẻ tác vụ công khai hoạt động bình thường nhưng ba thẻ cá nhân (*Theo dõi*, *Lịch sử xem*, *Cài đặt*) tự động chuyển hướng sang **`05a-Login`**.
-
-![Liên kết điều hướng hai chiều giữa trang Hướng dẫn sử dụng (17a-User-Guide-Auth) với trang Giới thiệu & Liên hệ (16a) và Câu hỏi thường gặp (18a)](anh/55-huong-dan-su-dung-17a-dieu-huong.png)
-
-*Hình 4.55. Liên kết điều hướng hai chiều giữa trang Hướng dẫn sử dụng (17a-User-Guide-Auth) với trang Giới thiệu & Liên hệ (16a) và Câu hỏi thường gặp (18a).*
-
-![So sánh cơ chế bảo vệ tuyến (Route Guard) của 3 thẻ tác vụ cá nhân: bản Thành viên 17a đi thẳng tới 13a, 14a, 15 (trái) và bản Khách 17b tự động chuyển hướng sang 05a-Login (phải)](anh/56-bao-ve-tuyen-route-guard-17a-17b.png)
-
-*Hình 4.56. So sánh cơ chế bảo vệ tuyến (Route Guard) của 3 thẻ tác vụ cá nhân: bản Thành viên 17a đi thẳng tới 13a, 14a, 15 (trái) và bản Khách 17b tự động chuyển hướng sang 05a-Login (phải).*
-
-### 4.9.4. Câu hỏi thường gặp (18a/18b và IC2-FAQ-Accordion)
-
-Trang **Câu hỏi thường gặp** (`18a`/`18b`) dùng năm bản sao (*instance*) độc lập của **`IC2-FAQ-Accordion`** (`Collapsed ↔ Expanded`). Khi nhấp (`On click`), mũi tên xoay `180°`, viền nổi bật và phần giải đáp mở mượt bằng `Smart animate 180ms` (`Ease out`, Hình 4.57), cho phép mở đồng thời nhiều câu hỏi để đối chiếu mà không tải lại trang. Bảng 4.5 tổng hợp thông số tương tác của Cụm 5 và Cụm 6.
-
-![Component Set IC2-FAQ-Accordion với 2 trạng thái đóng/mở (trái) và bảng thông số On click → Smart animate 180ms (phải)](anh/57-cau-hoi-thuong-gap-ic2-accordion.png)
-
-*Hình 4.57. Component Set IC2-FAQ-Accordion với 2 trạng thái đóng/mở (trái) và bảng thông số On click → Smart animate 180ms (phải).*
-
-*Bảng 4.5. Tóm tắt thông số tương tác và hiệu ứng chuyển cảnh chính của Cụm 5 và Cụm 6.*
-
-| Nhóm chức năng | Thành phần / Màn hình | Thao tác (Trigger) | Hành động & Hiệu ứng |
-| --- | --- | --- | --- |
-| Điều hướng Tài khoản | Menu cột trái (`12a`–`15`) | `On click` | `Navigate to` (`Dissolve`) |
-| Chỉnh sửa hồ sơ | `12a-Profile-View ↔ 12b` | `On click` | `Navigate to` + Toast `H4c` |
-| Lịch sử xem (hover/xóa) | `IC13-History-Board` (19v) | `Mouse enter/leave`, `On click` | `Dissolve 120ms`, `Smart animate 200ms` → `13b` |
-| Theo dõi (hover/xóa) | `IC15` (15v) + `IC1` (2v) | `While hovering`, `On click` | `Dissolve 140ms`, `Smart animate 220ms` → `14b` |
-| Cài đặt & Chuyển ngữ | `IC3`, `IC8`, `IC11`, `15 ↔ 21c` | `On click`, `After delay 2200ms` | `Smart animate 160ms`, `Dissolve 250ms` |
-| Thông báo nổi toàn cục | 11 Toast `H4a–H4k`, `IC9` | `After delay 2200ms` | `Close overlay` / ẩn về `Hidden` |
-| Phản hồi & Bảo vệ tuyến | `16a → M4a`, `17b → 05a` | `On click` | `Open overlay` / `Navigate to 05a-Login` |
-| Câu hỏi thường gặp | `IC2-FAQ-Accordion` (2v) | `On click` | `Change to` (`Smart animate 180ms`) |
-
-## 4.10. Tổng hợp Hệ thống Interactive Components (Cụm 7) và Đánh giá Cải tiến Tương tác
-
-### 4.10.1. Tổng hợp kiến trúc 15 bộ Interactive Components (IC1–IC15)
-
-Thay vì nhân bản hàng loạt khung màn hình rời rạc cho từng trạng thái nhỏ, toàn bộ vi tương tác (*micro-interaction*) của Rạp Nhà được chuẩn hóa thành **15 bộ Interactive Component Sets (`IC1`–`IC15`, tổng 128 biến thể)** tập trung tại `Cụm 7 · UI Kit & Interactive Components` (505 nút tương tác, 544 phản hồi), kết hợp `.site-header` (18 biến thể), `.site-footer` (4 biến thể) và nút nổi `H3-Floating-BackToTop` (Hình 4.58, Hình 4.59 và Hình 4.60). Kiến trúc này giảm mạnh dây nối lặp giữa 123 khung màn hình, đồng bộ thông số chuyển động (`120–400ms`) và cho phép bảo trì tập trung tại một vị trí duy nhất (Bảng 4.6).
-
-![Tổng quan Cụm 7 – Hệ thống UI Kit và các bộ Interactive Components (IC1–IC12, IC14 và nút nổi H3-Floating-BackToTop)](anh/58-tong-quan-cum-7-ui-kit-ic1-ic14.png)
-
-*Hình 4.58. Tổng quan Cụm 7 – Hệ thống UI Kit và các bộ Interactive Components (IC1–IC12, IC14 và nút nổi H3-Floating-BackToTop).*
-
-![Cấu trúc đầy đủ 19 biến thể của Component Set IC13-History-Board trong Cụm 7](anh/59-bien-the-ic13-history-board.png)
-
-*Hình 4.59. Cấu trúc đầy đủ 19 biến thể của Component Set IC13-History-Board trong Cụm 7.*
-
-![Cấu trúc đầy đủ 15 biến thể xóa đa tổ hợp của Component Set IC15-Watchlist-Board trong Cụm 7](anh/60-bien-the-ic15-watchlist-board.png)
-
-*Hình 4.60. Cấu trúc đầy đủ 15 biến thể xóa đa tổ hợp của Component Set IC15-Watchlist-Board trong Cụm 7.*
-
-*Bảng 4.6. Tổng hợp 15 bộ Interactive Component Sets (IC1–IC15, tổng 128 biến thể) trên Figma.*
-
-| Mã | Tên Component trên Figma | Số biến thể | Trigger và Hiệu ứng chính | Phạm vi áp dụng |
-| --- | --- | --- | --- | --- |
-| **IC1** | `IC1-Watchlist-RemoveBtn` | 2 | `While hovering` → `Dissolve 140ms` | Nút `×` bỏ theo dõi trên `14a` và `IC15` |
-| **IC2** | `IC2-FAQ-Accordion` | 2 | `On click` → `Smart animate 180ms` | 5 câu hỏi FAQ trên `18a/18b` |
-| **IC3** | `IC3-Settings-Toggle` | 2 | `On click` → `Smart animate 160ms` | 3 công tắc bật/tắt trên `15/21c` |
-| **IC4** | `IC4-Review-StarRating` | 6 | `On click` (0–5 sao, 25 dây nối) | Khung viết đánh giá `03b–03j`, `04e–04m` |
-| **IC5** | `IC5-Header-LangSwitch` | 2 | `On click` → `Smart animate 180ms` | Công tắc `VI\|EN` trong `.site-header` |
-| **IC6** | `IC6-Input-Typing` | 10 | `On click` + `After delay 550ms` | Ô nhập Email/Mật khẩu/OTP trên `05a–10a`, `15`, `16` |
-| **IC7** | `IC7-Catalog-FilterDropdown` | 24 | `On click` (6 bộ lọc × 2 × 2, kiểu `<select>`) | Trang Khám phá và Danh mục `02a–02k` |
-| **IC8** | `IC8-Inline-SelectDropdown` | 14 | `On click` (`Lang / Quality / Captions / Sort / Stars`, kèm `SettingsLangEN`) | Cài đặt `15/21c`, Theo dõi `14a`, Đánh giá `03/04` |
-| **IC9** | `IC9-AutoToast` | 4 | `After delay 2200ms` → `Hidden` | Toast `SwitchedEN` (`21a–21c`) và `SwitchedVI` (`*SwitchedVI`) |
-| **IC10** | `IC10-Player-Controls` | 14 | `On click` + `Key ←/→` + `After delay 700ms` | Tua ±10s, Cài đặt 3 mục trên trình phát `04a–04n` |
-| **IC11** | `IC11-Action-ToastBtn` | 6 | `On click` + `After delay 2200ms` | Nút **✓ Theo dõi** (`03b–03j`) và **Đổi mật khẩu** (`15/21c`) |
-| **IC12** | `IC12-Player-Volume` | 4 | `On click` + `Key M` → `Smart animate 160ms` | Nút Loa và thanh âm lượng 4 mức trên `04a–04n` |
-| **IC13** | `IC13-History-Board` | 19 | `Mouse enter/leave` + `On click` → `Smart animate 200ms` | Bảng Lịch sử `13a` (hover thùng rác ngoài, giảm số đếm, về `13b`) |
-| **IC14** | `IC14-FilmCard-HoverPreview` | 4 | `Mouse enter 250ms` / `leave 120ms` + `On click` | Thẻ xem nhanh tại chỗ trên `01a–01f`, `02d` |
-| **IC15** | `IC15-Watchlist-Board` | 15 | `On click` → `Smart animate 220ms` | Lưới Theo dõi `14a` (xóa từng phim, giảm số đếm, về `14b`) |
-
-### 4.10.2. Phạm vi mô phỏng của bản mẫu Prototype và Website Demo
-
-Trong khuôn khổ đồ án Thiết kế giao diện người dùng (IE106), Rạp Nhà tập trung vào chất lượng giao diện, kiến trúc thông tin và tương tác phía trình duyệt với 23 tựa phim thuộc 6 hàng trang chủ. Các giới hạn thuộc phạm vi bản mẫu được ghi nhận rõ ràng:
-
-- **Trình phát và màn hình đại diện:** Các phim chưa có tệp video bản quyền được trình diễn bằng ảnh tĩnh kèm thanh tiến độ mô phỏng nhưng vẫn đủ tương tác điều khiển (`Play/Pause`, tua ±10s, âm lượng/`M`, cài đặt, toàn màn hình/`Esc`). Trên Figma, một số trạng thái thứ cấp (hộp thoại trailer `M1`, hộp thoại nhắc đăng nhập `M2`, trạng thái đã gửi đánh giá `03g`/`04i` hay một số tập phim bộ) sử dụng màn hình đại diện thay vì nhân bản cho toàn bộ 23 phim.
-- **Trailer chính thức:** Phát qua khung nhúng YouTube trong hộp thoại modal; các tựa phim chưa có trailer nhúng phù hợp được chú thích minh bạch.
-- **Xác thực và dữ liệu cá nhân:** Luồng Đăng ký/Khôi phục dùng mã OTP mẫu cố định (`123456`); dữ liệu tài khoản demo, Theo dõi, Lịch sử xem, Đánh giá và Cài đặt lưu cục bộ qua `localStorage`.
-
-### 4.10.3. Đánh giá trải nghiệm tương tác và Đề xuất hướng cải tiến
-
-Qua đối chiếu giữa bản mẫu Figma với quá trình kiểm thử thực tế trên trình duyệt, nhóm đánh giá ba khía cạnh tương tác cần tiếp tục thử nghiệm và hoàn thiện:
-
-- **Nhịp cuộn ngang hàng phim (hiện tại 2 thẻ/lượt và cuộn vòng):** Phù hợp màn hình máy tính 6 cột để duyệt nhanh 23 tựa phim; tuy nhiên trên màn hình hẹp bước nhảy 2 thẻ dễ làm khó nhận ra thẻ mới xuất hiện. Đề xuất thử nghiệm so sánh bước cuộn **1 thẻ/lượt** với **2 thẻ/lượt** và tự động hạ về 1 thẻ/lượt ở màn hình nhỏ.
-- **Hiệu ứng chuyển phim trên Banner trang chủ:** Đã cố định vị trí cụm nút **Chi tiết / Xem trailer** và hỗ trợ đủ nút `< >` cùng 3 chấm cho cả Khách và Thành viên. Đề xuất bổ sung hiệu ứng hòa ảnh nền (*cross-fade*) và tùy chọn tự chuyển slide (tạm dừng khi rê chuột hoặc đọc tóm tắt).
-- **Hiệu ứng mở/thu Accordion trên trang FAQ (`18a/18b`):** Trên Figma Prototype đã có `Smart animate 180ms`, nhưng bản web HTML dùng thẻ `<details>` nguyên bản khiến câu trả lời hiện/ẩn tức thì. Đề xuất bổ sung chuyển tiếp CSS (`grid-template-rows: 0fr → 1fr`) kèm giữ đầy đủ điều hướng bàn phím.
-
-Ngoài ba định hướng trên, quá trình kiểm tra desktop đã giúp nhóm bổ sung nhiều tinh chỉnh vi tương tác (*micro-UX*): thêm dấu tích **✓** cho bộ lọc Lịch sử xem, giữ phim chưa có điểm ở cuối khi sắp xếp, giữ tiêu điểm bàn phím (*focus*) sau đổi bộ lọc, nhấn `Esc` đóng gợi ý tìm kiếm mà không mất từ khóa, ghi nhớ phim khi khách bấm **Theo dõi** sang Đăng nhập, chuẩn hóa nút đã theo dõi thành **✓ Theo dõi** và tính lại vị trí ô xem nhanh khi cuộn nhẹ — bảo đảm trải nghiệm Rạp Nhà nhất quán giữa bản thiết kế Figma và ứng dụng web.
+| 1 | Nút Bỏ theo dõi (dấu ×) | 2 | Rê chuột đổi nền đỏ mờ dần (0,14 giây), dùng trên từng thẻ trang **Theo dõi**. |
+| 2 | Mục đóng mở Câu hỏi thường gặp | 2 | Bấm đóng mở mượt (0,18 giây), dùng cho năm câu hỏi trên trang **FAQ**. |
+| 3 | Công tắc bật tắt Cài đặt | 2 | Bấm trượt mượt (0,16 giây), dùng cho ba tùy chọn trên trang **Cài đặt**. |
+| 4 | Bộ chọn điểm từ 1 đến 5 sao | 6 | Bấm đổi màu sao ngay lập tức, dùng trong khung **Viết đánh giá**. |
+| 5 | Nút chuyển ngôn ngữ VI \| EN | 2 | Bấm trượt mượt (0,18 giây) trên thanh đầu trang. |
+| 6 | Ô nhập Email, Mật khẩu và OTP | 10 | Bấm mô phỏng điền chữ sau 0,55 giây, bật tắt xem mật khẩu ở cụm **Xác thực**. |
+| 7 | Thanh sáu bộ lọc danh mục | 24 | Bấm mở hoặc đóng danh sách nền tối (0,12 giây), dùng trên trang **Khám phá**. |
+| 8 | Ô chọn thả xuống trong trang | 14 | Bấm mở lựa chọn Ngôn ngữ, Chất lượng, Phụ đề, Sắp xếp và Lọc số sao. |
+| 9 | Thông báo đổi ngôn ngữ tự ẩn | 4 | Hiện cố định góc dưới phải và tự tắt sau 2,2 giây khi chuyển **VI ↔ EN**. |
+| 10 | Thanh điều khiển trình phát | 14 | Tua ±10 giây bằng nút hoặc phím ← / → (0,7 giây) và mở menu ba mục cài đặt. |
+| 11 | Nút hành động kèm thông báo | 6 | Nút **✓ Theo dõi** (trang chi tiết) và **Đổi mật khẩu** (Cài đặt), tự ẩn sau 2,2 giây. |
+| 12 | Thanh âm lượng và tắt tiếng | 4 | Chỉnh bốn mức âm hoặc nhấn phím **M** tắt tiếng mượt (0,16 giây) trên trình phát. |
+| 13 | Bảng xóa từng hàng Lịch sử xem | 19 | Rê chuột hiện thùng rác ngoài thẻ, bấm xóa dồn hàng mượt (0,2 giây) và giảm số đếm. |
+| 14 | Thẻ phim kèm ô xem nhanh | 4 | Giữ chuột 0,25 giây mở ô tóm tắt tại chỗ; rời chuột tự đóng; bấm mở trang phim. |
+| 15 | Lưới xóa đa tổ hợp Theo dõi | 15 | Bấm xóa bất kỳ phim nào theo mọi thứ tự, dồn thẻ sang trái (0,22 giây) và giảm số đếm. |
+
+### 4.10.2. Phạm vi mô phỏng của bản mẫu
+
+Trong phạm vi đồ án môn học, Rạp Nhà tập trung thể hiện rõ trải nghiệm giao diện và luồng tương tác trên máy tính với 23 tựa phim thuộc sáu hàng trang chủ. Một số giới hạn của bản mẫu dùng thử được ghi nhận rõ để người dùng dễ theo dõi:
+
+- **Trình phát và các màn hình đại diện:** Các phim chưa có nguồn video bản quyền được minh họa bằng ảnh tĩnh kèm thanh tiến độ chạy thử, nhưng vẫn đủ thao tác phát, tạm dừng, tua ±10 giây, chỉnh âm lượng, cài đặt và toàn màn hình. Trên bản mẫu Figma, một vài tình huống phụ như hộp thoại trailer, hộp thoại nhắc đăng nhập hay trạng thái sau khi gửi bình luận dùng màn hình đại diện thay vì dựng riêng cho cả 23 phim.
+- **Trailer chính thức:** Các trailer phát qua khung nhúng YouTube ngay trong hộp thoại; phim nào chưa có nguồn trailer phù hợp đều có chú thích rõ trên giao diện.
+- **Tài khoản và dữ liệu cá nhân:** Các bước đăng ký và đặt lại mật khẩu sử dụng mã OTP mẫu cố định (123456). Thông tin tài khoản mẫu, danh sách theo dõi, lịch sử xem, bình luận và cài đặt được lưu trực tiếp trên trình duyệt đang dùng, chưa kết nối máy chủ cơ sở dữ liệu.
+
+### 4.10.3. Đánh giá trải nghiệm tương tác và hướng cải tiến
+
+Qua đối chiếu giữa bản mẫu trên Figma với quá trình dùng thử thực tế trên trình duyệt, nhóm nhận thấy ba điểm tương tác đáng tiếp tục kiểm nghiệm để hoàn thiện hơn ở các phiên bản sau:
+
+- **Bước cuộn ngang trên các hàng phim:** Hiện tại mỗi lần bấm mũi tên sẽ dịch hai thẻ và cuộn vòng. Cách này giúp duyệt nhanh danh mục trên màn hình máy tính rộng sáu cột, nhưng ở màn hình hẹp hơn người xem có thể khó nhận ra thẻ mới vừa xuất hiện. Nhóm đề xuất thử nghiệm so sánh bước cuộn một thẻ với hai thẻ và giảm xuống một thẻ trên màn hình nhỏ.
+- **Chuyển cảnh trên banner trang chủ:** Vị trí nút **Chi tiết** và **Xem trailer** đã giữ ổn định giữa ba phim, đồng thời hỗ trợ đủ mũi tên và ba dấu chấm chọn. Tuy nhiên việc chuyển phim hiện vẫn phụ thuộc bấm tay; nhóm đề xuất bổ sung hiệu ứng hòa chuyển ảnh nền êm hơn và tùy chọn tự chuyển phim có tạm dừng khi người dùng rê chuột vào đọc tóm tắt.
+- **Hiệu ứng đóng mở trên trang Câu hỏi thường gặp:** Trên bản mẫu Figma, phần câu trả lời mở ra mượt trong 0,18 giây, còn trên bản web hiện nội dung hiện và ẩn tức thì. Nhóm đề xuất bổ sung hiệu ứng mở dần chiều cao trên web trong khi vẫn giữ đầy đủ khả năng di chuyển bằng bàn phím.
+
+Bên cạnh ba định hướng trên, quá trình rà soát thực tế trên máy tính cũng giúp nhóm điều chỉnh nhiều chi tiết thiết thực: bổ sung dấu tích trên bộ lọc **Lịch sử xem**, luôn xếp phim chưa có điểm xuống cuối khi sắp xếp theo điểm, giữ vị trí chọn sau khi đổi bộ lọc, cho phép nhấn phím **Esc** đóng gợi ý tìm kiếm mà không mất từ khóa đang gõ, ghi nhớ tên phim khi khách bấm **Theo dõi** rồi đăng nhập, đồng bộ nút đã lưu thành **✓ Theo dõi** gọn gàng và tự tính lại vị trí ô xem nhanh khi cuộn nhẹ. Những điều chỉnh này giúp trải nghiệm của Rạp Nhà thống nhất giữa bản thiết kế trên Figma và website hoàn chỉnh.
 
 ---
 
-Các hình minh họa và thông số tương tác được trích xuất từ bản thiết kế Figma hoàn chỉnh của đồ án **Rạp Nhà** (`RapNha_IE106`), đối chiếu trực tiếp với phiên bản giao diện web chạy trên máy tính. Các màn hình tài khoản sử dụng dữ liệu mẫu lưu cục bộ trên trình duyệt.
+Các hình minh họa trong chương này được lấy từ bản mẫu tương tác của Rạp Nhà trên Figma, đối chiếu với phiên bản website chạy trên máy tính. Các màn hình tài khoản sử dụng dữ liệu mẫu lưu trong trình duyệt.
